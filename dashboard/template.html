@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kelp research dashboard</title>
+<title>KelpOS: why did kelp forests stop recovering?</title>
+<meta name="description" content="42 years of satellite kelp canopy, sea temperature and diver surveys, from Baja California to Washington.">
 <style>
 /* Layout: one column of full-width cards, summary first. The coast-over-time figure is the centrepiece; the
    selected cell's chart sits under it on the same time axis, so the two read as one. */
@@ -95,8 +96,8 @@ dl.choices dd b { color: var(--ink); font-weight: 600; }
 <body>
 <main>
   <header class="card" id="top">
-    <h1>Kelp forest research</h1>
-    <p class="sub">Can we predict where kelp canopy is lost and where it holds, from Baja California to Washington? Built <span id="built"></span> from open satellite and diver-survey data.</p>
+    <h1>KelpOS: why did kelp forests stop recovering?</h1>
+    <p class="sub">Can we predict where kelp canopy is lost and where it holds, from Baja California to Washington? Built <span id="built"></span> from open satellite and diver-survey data. Exploratory work, not peer reviewed. <a href="https://github.com/cc-cruz/KelpOS">Code, data sources and limits on GitHub</a>.</p>
     <div class="row" aria-label="Progress">
       <span class="chip done">✓ Data in</span>
       <span class="chip done">✓ Modelling table</span>
@@ -104,7 +105,9 @@ dl.choices dd b { color: var(--ink); font-weight: 600; }
       <span class="chip done">✓ Resilience analysis</span>
       <span class="chip done">✓ Low-state analysis, first pass</span>
       <span class="chip done">✓ Urchin test</span>
-      <span class="chip now">● Choosing the next question</span>
+      <span class="chip done">✓ Mainland test</span>
+      <span class="chip done">✓ Young kelp and depth</span>
+      <span class="chip now">● Next: check the deep loss from space</span>
       <span class="chip todo">○ Learned model, not started</span>
     </div>
     <h2>What we know so far</h2>
@@ -298,6 +301,75 @@ dl.choices dd b { color: var(--ink); font-weight: 600; }
     <p class="read" id="urch-read2"></p>
   </section>
 
+  <section class="card" id="mainland">
+    <h2>The Southern California mainland: spore supply and ocean water do not explain the years since 2019</h2>
+    <p class="cap" id="main-note"></p>
+    <div class="tiles" id="main-tiles"></div>
+    <h3>1. Spore supply: does kelp return where living kelp is close?</h3>
+    <p class="cap">Share of empty patches with kelp again the next year, by distance to the nearest living canopy. If supply were the problem, patches close to living kelp would still refill as they used to.</p>
+    <div class="row"><label for="main-zone" class="cap">Zone</label><select id="main-zone"></select></div>
+    <div class="fig"><canvas id="main-dist" tabindex="0" aria-label="Share of empty patches that regrew, by distance to living kelp, in three periods"></canvas></div>
+    <div class="legend" id="main-dist-legend"></div>
+    <h3>2. Ocean water: regrowth on the mainland beside temperature and nitrate</h3>
+    <p class="cap">Each year runs from October to September, leading into the summer peak. Orange bars are warmer than normal water or below-average nitrate, both bad for kelp. The dashed line marks 2014.</p>
+    <div class="fig"><canvas id="main-years" tabindex="0" aria-label="Yearly regrowth on the mainland, pier temperature and nitrate index"></canvas></div>
+    <h3>What each water measure would have predicted</h3>
+    <p class="cap">Rules fitted on the mainland before 2014, then given the water that really came. Bars are 95% intervals from resampling whole years.</p>
+    <div class="fig"><canvas id="main-water" tabindex="0" aria-label="Expected regrowth by water measure against what happened"></canvas></div>
+    <div class="legend">
+      <span><span class="dot" style="background:var(--s2)"></span>2014–18</span>
+      <span><span class="dot" style="background:var(--s1)"></span><span id="main-late"></span></span>
+    </div>
+    <h3>3. Reef cover: what divers find on the bottom</h3>
+    <p class="cap" id="cover-note"></p>
+    <div class="fig"><canvas id="main-cover" tabindex="0" aria-label="Share of reef covered by each type, before 2014 and since 2019"></canvas></div>
+    <div class="legend">
+      <span><span class="dot" style="background:var(--dim)"></span>2004–13</span>
+      <span><span class="dot" style="background:var(--s1)"></span>Since 2019</span>
+    </div>
+    <p class="read" id="main-read"></p>
+    <p class="read" id="main-read2"></p>
+  </section>
+
+  <section class="card" id="young">
+    <h2>On the mainland, kelp has held on in the shallows and all but vanished from deep reefs</h2>
+    <p class="cap" id="young-note"></p>
+    <div class="tiles" id="young-tiles"></div>
+    <h3>Plants per 100 m², by depth and year</h3>
+    <p class="cap" id="depth-note"></p>
+    <div class="row"><div class="seg" role="group" aria-label="Which plants" id="plant">
+      <button type="button" data-v="full" aria-pressed="true">Full plants</button>
+      <button type="button" data-v="young" aria-pressed="false">Young plants</button>
+    </div></div>
+    <div class="fig"><canvas id="depth-years" tabindex="0" aria-label="Kelp plants per 100 square metres by year at three depths"></canvas></div>
+    <h3>Full plants since 2019, against the same sites in 2004–13</h3>
+    <p class="cap">×1 means no change and ×0.5 means half as many. Bars are 95% intervals from resampling sites, and they stop at the edge of the chart.</p>
+    <div class="fig"><canvas id="depth-change" tabindex="0" aria-label="Change in full plants by depth, area and check"></canvas></div>
+    <div class="legend">
+      <span><span class="dot" style="background:var(--s2)"></span>Under 8 m</span>
+      <span><span class="dot" style="background:var(--ink2)"></span>8 to 14 m</span>
+      <span><span class="dot" style="background:var(--s1)"></span>Over 14 m</span>
+    </div>
+    <div class="half">
+      <div>
+        <h3>Does kelp even start on a low stretch?</h3>
+        <p class="cap">Share of dive surveys on low stretches since 2014 that found at least one young plant.</p>
+        <div class="fig"><canvas id="young-start" tabindex="0" aria-label="Share of surveys on low stretches that found a young plant"></canvas></div>
+      </div>
+      <div>
+        <h3>Young plants come before a recovery</h3>
+        <p class="cap">Share of low stretches since 2014 that came back the next year, by young plants per 100 m² the summer before.</p>
+        <div class="fig"><canvas id="young-signal" tabindex="0" aria-label="Share of low stretches that came back, by young plants found"></canvas></div>
+        <div class="legend">
+          <span><span class="dot" style="background:var(--s1)"></span>Mainland</span>
+          <span><span class="dot" style="background:var(--s2)"></span>Mainland, islands and Central together</span>
+        </div>
+      </div>
+    </div>
+    <p class="read" id="young-read"></p>
+    <p class="read" id="young-read2"></p>
+  </section>
+
   <section class="card" id="scores">
     <h2>Baselines any model has to beat</h2>
     <p class="cap">Average error on 2014 onward, in units where 1.0 is a stretch's good-year canopy before 2014. Lower is better. Every forecast was fitted only on data through 2013.</p>
@@ -306,8 +378,8 @@ dl.choices dd b { color: var(--ink); font-weight: 600; }
   </section>
 
   <section class="card" id="choices">
-    <h2>Choices you can push on</h2>
-    <p class="cap">Each of these was my call. Any of them can change, and some would change the results.</p>
+    <h2>Choices behind the results</h2>
+    <p class="cap">Each of these was a judgement call. Any of them can change, and some would change the results.</p>
     <dl class="choices">
       <div><dt>Cell size: about 5 km</dt><dd>Pixels are grouped into 0.05° cells with at least 100 kelp pixels. <b>Smaller cells</b> give more rows and finer detail but noisier values, and temperature is only known at 25 km.</dd></div>
       <div><dt>Canopy scale: each stretch against itself</dt><dd>Canopy is divided by the stretch's own 95th percentile before 2014. That makes big and small beds comparable but <b>hides absolute area</b>, so a tiny bed counts as much as Point Loma.</dd></div>
@@ -318,7 +390,9 @@ dl.choices dd b { color: var(--ink); font-weight: 600; }
       <div><dt>Low and back: 10% and 25% of a good year</dt><dd id="check-range"></dd></div>
       <div><dt>Urchin-dense: 5 or more per m²</dt><dd id="urch-checks"></dd></div>
       <div><dt>Dive sites: nearest stretch within 4 km</dt><dd id="urch-match"></dd></div>
-      <div><dt>Missing drivers</dt><dd>No <b>waves, nutrients or depth</b> yet, and no urchin counts for Baja California. 2023 was a coast-wide low with few heatwave days, which points at storms.</dd></div>
+      <div><dt>Patches: 300 m, empty below 1% of a good year</dt><dd id="main-checks"></dd></div>
+      <div><dt>Young under 5 stipes, full from 10</dt><dd>Divers count stipes, not age, and skip plants under 1 m. The depth bands (<b>8 m and 14 m</b>) follow how the surveys place their strips. Other cut-offs would move the numbers but the named inner, middle and outer strips give the same order.</dd></div>
+      <div><dt>Missing drivers</dt><dd>No <b>waves, light or depth</b> yet, and no urchin counts for Baja California. Nitrate is an index from a model, used on the mainland only. 2023 was a coast-wide low with few heatwave days, which points at storms.</dd></div>
     </dl>
   </section>
 </main>
@@ -335,7 +409,7 @@ const NAMES = { last_year: 'Same quarter last year', linear: 'Linear: canopy his
 const PERIOD = { during: '2014–16', after: '2017–22', recent: '2023–26' };
 const PLACES = [['Cape Flattery', 48.38, -124.72], ['Cape Blanco', 42.84, -124.56], ['Cape Mendocino', 40.44, -124.41], ['San Francisco', 37.8, -122.5], ['Monterey', 36.6, -121.9], ['Pt Conception', 34.45, -120.47], ['San Diego', 32.7, -117.2], ['Ensenada', 31.87, -116.6], ['Punta Eugenia', 27.85, -115.08]];
 const nearestCell = (lat, lon) => D.cells.reduce((b, c, i) => Math.hypot(c.lat - lat, c.lon - lon) < Math.hypot(D.cells[b].lat - lat, D.cells[b].lon - lon) ? i : b, 0);
-const state = { sel: nearestCell(32.69, -117.26), layer: 'canopy', metric: 'during', region: -1, scoreRegion: 'All regions', xvar: 'heat', ev: '2014-16', resp: 'resist', lowRegion: 'All regions', moveRegion: 'All regions' };
+const state = { sel: nearestCell(32.69, -117.26), layer: 'canopy', metric: 'during', region: -1, scoreRegion: 'All regions', xvar: 'heat', ev: '2014-16', resp: 'resist', lowRegion: 'All regions', moveRegion: 'All regions', mainZone: 'Southern California mainland', plant: 'full' };
 const XV = { heat: ['Heatwave days, 2014–16', 'heatwave days'], warm: ['Warmest quarter in 2014–16, °C', 'warmest-quarter temperature'], anom: ['Temperature vs normal in 2014–16, °C', 'temperature vs normal'] };
 const xval = i => D.cells[i][state.xvar];
 const sg = (v, nd = 2) => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(nd);
@@ -618,7 +692,7 @@ $('low').addEventListener('pointermove', e => { const L = D.res.low_state, [x] =
 $('low').addEventListener('pointerleave', () => { hideTip(); drawLow(null); });
 
 // ---- going low and coming back
-const LW = D.low, SPLIT_I = LW.years.indexOf(LW.split), U = D.urch;
+const LW = D.low, SPLIT_I = LW.years.indexOf(LW.split), U = D.urch, M1 = D.main, Y1 = D.young;
 function movesGeom(W) { const g = { l: 46, r: 16, ph: 130, tops: [26, 206] }; g.pw = W - g.l - g.r; g.bw = g.pw / LW.years.length; g.X = i => g.l + (i + .5) * g.bw; return g; }
 function drawMoves(hi) {
   const R = LW.rates[state.moveRegion], exp = LW.back.expected_by_year[state.moveRegion], [c, W] = fit($('moves-fig'), 372), g = movesGeom(W), n = LW.years.length, xs = g.l + SPLIT_I * g.bw;
@@ -844,6 +918,125 @@ function drawUrchins() {
   $('urch-match').innerHTML = `A dive site is a few hundred metres of reef and a stretch is about 5 km, so a site may not speak for its stretch. As a check, kelp counted by divers tracks canopy from space within the same stretch over time (<b>middle rank correlation ${U.agree.within_median.toFixed(2)}</b>, positive on ${pct(U.agree.within_positive)} of ${U.agree.within_n} stretches).`;
 }
 
+// ---- the mainland
+const ERA = ['--ink2', '--s2', '--s1'], distRows = () => M1.distance.filter(x => x.zone === state.mainZone);
+function distGeom(W) { const g = { l: 46, r: 16, t: 12, b: 44, h: 270, n: M1.bands.length, max: .4 }; g.pw = W - g.l - g.r; g.ph = g.h - g.t - g.b; g.X = k => g.l + (k + .5) / g.n * g.pw; g.Y = v => g.t + g.ph - Math.min(v, g.max) / g.max * g.ph; return g; }
+function drawDist(hk) {
+  const [c, W] = fit($('main-dist'), 270), g = distGeom(W);
+  c.font = '11px ' + FONT; c.textAlign = 'right'; c.textBaseline = 'middle';
+  for (let k = 0; k <= 4; k++) { const v = k / 10; c.strokeStyle = k ? css('--grid') : css('--axis'); c.lineWidth = 1; line(c, g.l, g.Y(v), g.l + g.pw, g.Y(v)); c.fillStyle = css('--ink2'); c.fillText(pct(v), g.l - 8, g.Y(v)); }
+  c.textAlign = 'center'; c.textBaseline = 'top'; c.fillStyle = css('--ink2');
+  M1.bands.forEach((b, k) => c.fillText(b, g.X(k), g.t + g.ph + 7)); c.fillText('Km to the nearest living canopy the year before', g.l + g.pw / 2, g.t + g.ph + 24);
+  if (hk != null) { c.strokeStyle = css('--ink'); c.globalAlpha = .35; c.lineWidth = 1; line(c, g.X(hk), g.t, g.X(hk), g.t + g.ph); c.globalAlpha = 1; }
+  distRows().forEach((row, j) => { const pts = row.rate.map((v, k) => [k, v]).filter(a => a[1] != null);
+    c.strokeStyle = css(ERA[j]); c.lineWidth = 2; c.lineJoin = 'round'; c.beginPath(); pts.forEach(([k, v], i) => i ? c.lineTo(g.X(k), g.Y(v)) : c.moveTo(g.X(k), g.Y(v))); c.stroke();
+    pts.forEach(([k, v]) => { c.fillStyle = css(ERA[j]); c.strokeStyle = css('--surface'); c.lineWidth = 2; c.beginPath(); c.arc(g.X(k), g.Y(v), 4.5, 0, 7); c.fill(); c.stroke(); }); });
+}
+$('main-dist').addEventListener('pointermove', e => { const [x] = local($('main-dist'), e), g = distGeom($('main-dist').clientWidth), k = Math.floor((x - g.l) / g.pw * g.n);
+  if (k < 0 || k >= g.n) { hideTip(); drawDist(null); return; } drawDist(k);
+  showTip(e, `<b>${state.mainZone}</b><br>Living kelp ${M1.bands[k]} km away<br>` + distRows().map(r => `${r.era}: ${r.rate[k] == null ? 'too few patches' : `${pct1(r.rate[k])} of ${r.n[k].toLocaleString('en-US')}`}`).join('<br>')); });
+$('main-dist').addEventListener('pointerleave', () => { hideTip(); drawDist(null); });
+
+const WATER = [{ k: 'rate', n: 'Empty patches with kelp again', lo: 0, hi: .55, base: 0, tick: pct, ticks: [0, .25, .5], h: 120 },
+  { k: 'pier', n: 'Temperature at 5 m on Scripps Pier, °C against normal', lo: -1.5, hi: 2, base: 0, bad: v => v > 0, tick: v => v === 0 ? '0' : sg(v, 0), ticks: [-1, 0, 1, 2], h: 96 },
+  { k: 'nitrate', n: 'Nitrate brought up by upwelling, index', lo: 0, hi: 3, base: null, bad: v => v < M1.water.means.nitrate[0], tick: v => v, ticks: [0, 1, 2, 3], h: 96 }];
+function waterGeom(W) { const g = { l: 46, r: 16, gap: 34, t: 24 }; let y = g.t; g.pw = W - g.l - g.r; g.bw = g.pw / M1.yearly.length; g.X = i => g.l + (i + .5) * g.bw;
+  g.panels = WATER.map(p => { const top = y; y += p.h + g.gap; return { ...p, top, Y: v => top + p.h - (Math.max(p.lo, Math.min(p.hi, v)) - p.lo) / (p.hi - p.lo) * p.h }; }); g.H = y - g.gap + 24; return g; }
+function drawWater(hi) {
+  const cv = $('main-years'), g = waterGeom(cv.parentElement.clientWidth), [c] = fit(cv, g.H), Y = M1.yearly, split = Y.findIndex(r => r.year === 2014);
+  for (const p of g.panels) {
+    const base = p.base == null ? M1.water.means.nitrate[0] : p.base;
+    c.font = '11px ' + FONT; c.textAlign = 'right'; c.textBaseline = 'middle';
+    for (const v of p.ticks) { c.strokeStyle = v === base ? css('--axis') : css('--grid'); c.lineWidth = 1; line(c, g.l, p.Y(v), g.l + g.pw, p.Y(v)); c.fillStyle = css('--ink2'); c.fillText(p.tick(v), g.l - 8, p.Y(v)); }
+    c.textAlign = 'left'; c.textBaseline = 'bottom'; c.fillStyle = css('--ink'); c.font = '600 12px ' + FONT; c.fillText(p.n, g.l, p.top - 7, g.pw);
+    if (p.base == null) { c.strokeStyle = css('--axis'); line(c, g.l, p.Y(base), g.l + g.pw, p.Y(base)); }
+    Y.forEach((r, i) => { const v = r[p.k]; if (v == null) return; c.globalAlpha = hi == null || hi === i ? 1 : .45; c.fillStyle = css(p.bad && p.bad(v) ? '--s2' : '--s1'); const a = p.Y(v), b = p.Y(base), w = Math.max(2, g.bw - 2); c.fillRect(g.X(i) - w / 2, Math.min(a, b), w, Math.max(1, Math.abs(a - b))); });
+    c.globalAlpha = 1; c.strokeStyle = css('--axis'); c.setLineDash([4, 3]); line(c, g.X(split) - g.bw / 2, p.top, g.X(split) - g.bw / 2, p.top + p.h); c.setLineDash([]);
+  }
+  c.font = '11px ' + FONT; c.textAlign = 'center'; c.textBaseline = 'top'; c.fillStyle = css('--ink2');
+  Y.forEach((r, i) => { if (r.year % (g.bw < 14 ? 10 : 5) === 0) c.fillText(r.year, g.X(i), g.H - 18); });
+}
+$('main-years').addEventListener('pointermove', e => { const [x] = local($('main-years'), e), g = waterGeom($('main-years').clientWidth), i = Math.floor((x - g.l) / g.bw), r = M1.yearly[i];
+  if (!r) { hideTip(); drawWater(null); return; } drawWater(i);
+  showTip(e, `<b>${r.year}</b><br>Kelp again in ${pct1(r.rate)} of ${r.n.toLocaleString('en-US')} empty patches<br>Pier at 5 m: ${sg(r.pier, 1)} °C, ${pct(r.cold)} of days under 14.5 °C<br>Nitrate index: ${r.nitrate == null ? 'starts in 1989' : `${r.nitrate.toFixed(2)} (average before 2014: ${M1.water.means.nitrate[0].toFixed(2)})`}`); });
+$('main-years').addEventListener('pointerleave', () => { hideTip(); drawWater(null); });
+
+function drawMainland() {
+  const W = M1.water, S = M1.satellite, R = M1.reef_state, main = 'Southern California mainland', sp = M1.split.find(x => x.zone === main), all = M1.strict[0], ds = M1.distance.filter(x => x.zone === main), late = M1.eras[2];
+  const mod = k => W.models.find(x => x.key === k), wet = W.models.filter(x => x.key !== 'none'), cov = w => M1.cover.find(x => x.zone === main && x.what === w), ct = cov('coralline_turf'), cols = ['mid', 'late'];
+  const lo = Math.min(...wet.map(x => x.expected.late)), hi = Math.max(...wet.map(x => x.expected.late)), zoneAll = (z, j) => M1.distance.filter(x => x.zone === z)[j].all;
+  $('main-late').textContent = late;
+  $('main-note').textContent = `${M1.stretches_main} stretches from Point Conception to the border, San Diego included, cut into ${M1.patches_main.toLocaleString('en-US')} patches 300 m across. A patch is empty when its yearly peak is at most 1% of its good year, and has kelp again when the next peak reaches 10%.`;
+  $('main-tiles').innerHTML = [[`${pct1(all.rate[0])} → ${pct1(all.rate[2])}`, `of empty patches had kelp again a year later, before 2014 and in ${late}`], [pct(sp.share), `of that fall comes from patches being further from living kelp (95% interval ${pct(Math.max(0, sp.ci[0]))} to ${pct(sp.ci[1])})`],
+    [`${pct(lo)} to ${pct(hi)}`, `is what the water rules expect for ${late}`], [`${pct1(ct.before)} → ${pct1(ct.after)}`, `of the reef is coralline turf at the same ${ct.sites} dive sites, before 2014 and since 2019`]].map(([v, k]) => `<div class="tile"><div class="v">${v}</div><div class="k">${k}</div></div>`).join('');
+  $('main-dist-legend').innerHTML = M1.eras.map((e, j) => `<span><span class="dot" style="background:var(${ERA[j]})"></span>${e}</span>`).join('');
+  drawDist(null); drawWater(null);
+  dots('main-water', [{ label: 'What happened', marks: cols.map((k, j) => ({ v: W.observed[k], big: true, color: ERA[j + 1], text: `<b>What happened, ${M1.eras[j + 1]}</b><br>Kelp again in ${pct1(W.observed[k])} of ${W.n[k].toLocaleString('en-US')} empty patches` })) }]
+    .concat(W.models.map(x => ({ label: x.label, marks: cols.map((k, j) => ({ v: x.expected[k], ci: x.ci[k], color: ERA[j + 1], text: `<b>${x.label}</b><br>${M1.eras[j + 1]}: expects ${pct1(x.expected[k])}<br>95% interval ${pct1(x.ci[k][0])} to ${pct1(x.ci[k][1])}` })) }))), { min: 0, max: .4, step: .1, rh: 38, tick: pct, axis: 'Share with kelp again' });
+  const names = M1.cover_names, rows = Object.keys(names).filter(k => k !== 'sargassum').map(cov).sort((a, b) => Math.abs(b.after - b.before) - Math.abs(a.after - a.before));
+  $('cover-note').textContent = `Share of points along the bottom, at ${ct.sites} mainland dive sites surveyed both in 2004–13 and since 2019. Coralline turf is the short, jointed, chalky pink seaweed. Invasive Sargassum is left out because it covers under 0.1%.`;
+  dots('main-cover', rows.map(x => ({ label: names[x.what], marks: [['before', '--dim', '2004–13'], ['after', '--s1', 'Since 2019']].map(([k, color, n]) => ({ v: x[k], color, big: k === 'after', text: `<b>${names[x.what]}</b><br>${n}: ${pct1(x[k])} of the reef<br>Change ${sg((x.after - x.before) * 100, 1)} points, 95% interval ${sg(x.ci[0] * 100, 1)} to ${sg(x.ci[1] * 100, 1)}<br>Up at ${pct(x.share_up)} of ${x.sites} sites` })) })), { min: 0, max: .25, step: .05, rh: 28, flat: true, tick: pct, axis: 'Share of the reef' });
+  const near = ds.map(x => x.rate[0]), best = M1.strict[M1.strict.length - 1], none = mod('none'), pier = mod('pier'), nit = mod('nitrate'), sat = mod('satellite'), teams = M1.turf_teams, pts = v => Math.abs(v * 100).toFixed(0);
+  $('main-read').textContent = `Reading: empty patches within half a kilometre of living kelp had kelp again ${pct(near[0])} of the time before 2014 and ${pct1(near[2])} in ${late}, so living kelp nearby no longer refills a patch the way it did. Distance accounts for about ${pct(sp.share)} of the fall. ` +
+    `Water is a better story for the heatwave years than for now. Given pier temperature, the old rule expects ${pct1(pier.expected.mid)} for 2014–18 and ${pct1(W.observed.mid)} happened. For ${late} it expects ${pct(pier.expected.late)} and ${pct1(W.observed.late)} happened. Since 2019 the pier has been back to normal on average and the nitrate index above its old level (${W.means.nitrate[2].toFixed(2)} against ${W.means.nitrate[0].toFixed(2)}), though the satellite still reads ${W.means.satellite[2].toFixed(1)} °C warm. ` +
+    `What did change is the reef. Coralline turf went from ${pct1(ct.before)} to ${pct1(ct.after)} of the bottom and rose at ${pct(ct.share_up)} of the ${ct.sites} sites, in both survey teams' records (${teams.map(x => `${x.up} of ${x.sites} sites`).join(' and ')}). That was a lead when we found it, and the plant counts below have weakened it: it was rising before 2014, and turf is not clearly thicker on long-low stretches (${pct(R.long.coralline_turf)}) than on stretches with kelp (${pct(R.up.coralline_turf)}). ` +
+    `The mainland is also not a special case. In ${late} empty patches had kelp again ${pct1(zoneAll('Southern California islands', 2))} of the time at the islands and ${pct1(zoneAll('Baja California', 2))} in Baja California, from ${pct(zoneAll('Southern California islands', 0))} and ${pct(zoneAll('Baja California', 0))} before 2014.`;
+  $('main-read2').textContent = `Limits: the water rules have only ${W.models.length ? 2014 - W.from : 0} years to learn from and rank unseen years weakly (rank correlation ${sg(Math.min(...wet.map(x => x.left_out)))} to ${sg(Math.max(...wet.map(x => x.left_out)))}). With pier or satellite temperature the shortfall since 2019 (${pts(pier.gap)} and ${pts(sat.gap)} points) is no bigger than the rule's worst miss on a seven-year run before 2014 that it had not seen (${pts(pier.placebo[0])} and ${pts(sat.placebo[0])}), so temperature cannot be ruled out. With nitrate the shortfall is far bigger than any earlier miss (${pts(nit.gap)} against ${pts(nit.placebo[0])}). ` +
+    `One pier stands in for the whole mainland, and living kelp means canopy seen from space, so plants under the surface are missed. ${R.stretches} mainland stretches have reef-cover surveys, ${R.san_diego} of them in San Diego County, and only ${R.back_n} surveyed low stretch-years since 2014 came back, too few to say what cover goes with a return. ` +
+    `The fall is not the satellite's doing as far as we can tell: at the same site with the same stipes counted by divers, canopy reads about the same since 2019 as before (${sg(S.late)} on a scale where the typical value is ${S.typical.toFixed(2)}, ${iv(S.late_ci)}, ${S.sites} sites).`;
+  const b4 = M1.strict[4], tw = M1.strict[2], qu = M1.strict[1];
+  $('main-checks').innerHTML = `The fall holds with <b>stricter rules</b>. Regrown to 25% of a good year: ${pct1(qu.rate[0])} to ${pct1(qu.rate[2])}. Seen in two or more quarters: ${pct1(tw.rate[0])} to ${pct1(tw.rate[2])}. Only ground that held kelp in half of the years before 2014: ${pct(b4.rate[0])} to ${pct(b4.rate[2])}.`;
+}
+
+// ---- young kelp and depth
+const BAND = { 'under 8': ['Under 8 m', '--s2'], '8 to 14': ['8 to 14 m', '--ink2'], 'over 14': ['Over 14 m', '--s1'] };
+function depthGeom(W) {
+  const rows = Y1.depth_yearly, n = rows.length, stack = W < 620, l = 40, r = 20, t = 28, b = 24, gap = 22, all = rows.flatMap(x => x.rows), y0 = Math.min(...all.map(x => x.year)), y1 = Math.max(...all.map(x => x.year));
+  const top = Math.max(...all.map(x => x[state.plant])), step = top > 25 ? 20 : 5, max = Math.ceil(top / step) * step, pw = stack ? W - l - r : (W - l - r - gap * (n - 1)) / n, ph = stack ? 120 : 190;
+  return { y0, y1, step, max, pw, ph, stack, H: stack ? n * (ph + t + b) : ph + t + b + 4, panels: rows.map((x, k) => { const px = stack ? l : l + k * (pw + gap), py = stack ? t + k * (ph + t + b) : t;
+    return { ...x, name: BAND[x.band][0], x: px, y: py, X: yr => px + (yr - y0) / (y1 - y0) * pw, Y: v => py + ph - v / max * ph }; }) };
+}
+function drawDepth(h) {
+  const cv = $('depth-years'), g = depthGeom(cv.parentElement.clientWidth), [c] = fit(cv, g.H), key = state.plant;
+  g.panels.forEach((p, k) => {
+    c.font = '11px ' + FONT; c.textAlign = 'right'; c.textBaseline = 'middle';
+    for (let v = 0; v <= g.max; v += g.step) { c.strokeStyle = v ? css('--grid') : css('--axis'); c.lineWidth = 1; line(c, p.x, p.Y(v), p.x + g.pw, p.Y(v)); if (k === 0 || g.stack) { c.fillStyle = css('--ink2'); c.fillText(v, p.x - 8, p.Y(v)); } }
+    c.textAlign = 'center'; c.textBaseline = 'top'; c.fillStyle = css('--ink2'); for (let yr = 2010; yr <= g.y1; yr += 5) c.fillText(yr, p.X(yr), p.y + g.ph + 6);
+    c.strokeStyle = css('--axis'); c.setLineDash([4, 3]); for (const yr of [2014, 2019]) line(c, p.X(yr), p.y, p.X(yr), p.y + g.ph); c.setLineDash([]);
+    c.textAlign = 'left'; c.textBaseline = 'bottom'; c.fillStyle = css('--ink'); c.font = '600 12px ' + FONT; c.fillText(p.name, p.x, p.y - 8);
+    c.strokeStyle = css(BAND[p.band][1]); c.lineWidth = 2; c.lineJoin = 'round'; c.beginPath(); p.rows.forEach((r, i) => i ? c.lineTo(p.X(r.year), p.Y(r[key])) : c.moveTo(p.X(r.year), p.Y(r[key]))); c.stroke();
+    if (h && h.k === k) { const r = p.rows[h.i]; c.strokeStyle = css('--ink'); c.globalAlpha = .35; c.lineWidth = 1; line(c, p.X(r.year), p.y, p.X(r.year), p.y + g.ph); c.globalAlpha = 1; c.fillStyle = css(BAND[p.band][1]); c.strokeStyle = css('--surface'); c.lineWidth = 2; c.beginPath(); c.arc(p.X(r.year), p.Y(r[key]), 4.5, 0, 7); c.fill(); c.stroke(); }
+  });
+}
+$('depth-years').addEventListener('pointermove', e => { const cv = $('depth-years'), [x, y] = local(cv, e), g = depthGeom(cv.clientWidth), k = g.panels.findIndex(p => x >= p.x - 8 && x <= p.x + g.pw + 8 && y >= p.y - 8 && y <= p.y + g.ph + 20);
+  if (k < 0) { hideTip(); drawDepth(null); return; }
+  const p = g.panels[k], i = p.rows.reduce((b, r, i) => Math.abs(p.X(r.year) - x) < Math.abs(p.X(p.rows[b].year) - x) ? i : b, 0), r = p.rows[i]; drawDepth({ k, i });
+  showTip(e, `<b>${p.name}, ${r.year}</b><br>Full plants: ${per(r.full)} per 100 m²<br>Young plants: ${per(r.young)} per 100 m²<br>Urchins: ${per(r.urchins)} per m²<br>${r.n} sites surveyed`); });
+$('depth-years').addEventListener('pointerleave', () => { hideTip(); drawDepth(null); });
+
+function drawYoung() {
+  const main = 'Southern California mainland', late = Y1.late, dep = (w, b) => Y1.depth.concat(Y1.depth_checks).find(x => x.what === w && x.band === b), all = b => dep('All three depths', b), [sh, mi, de] = ['under 8', '8 to 14', 'over 14'].map(all);
+  const x2 = v => '×' + v.toFixed(2), drop = r => Math.round((1 - r.x) * 100) + '%', st = (z, d) => Y1.start.find(r => r.zone === z && r.dense === d), sig = (z, y) => Y1.signal.find(r => r.zone === z && r.young === y), few = sig(main, 'none'), some = sig(main, 'up to 3'), many = sig(main, 'over 3');
+  const lad = Y1.ladder.find(r => r.zone === main && r.what === late), turf = Y1.cover.find(r => r.cover === 'coralline_turf' && r.plants === 'young_n'), sd = dep('San Diego County', 'over 14'), la = dep('Los Angeles and Orange', 'over 14'), rock = dep('Rocky bottom only', 'over 14'), date = dep('Surveys within 3 weeks', 'over 14'), mid = dep('2014–18', 'over 14'), isl = dep('Islands', 'over 14'), ucsb = dep('Team UCSB', '8 to 14');
+  $('young-note').textContent = `Divers count every giant kelp plant over 1 m tall and the stipes, or fronds, on each one. Stipes stand in for age here: a young plant has 1 to 4 and a full plant has 10 or more. Single plants are not followed, so these are densities at the same sites over time.`;
+  $('young-tiles').innerHTML = [[`${per(de.full.before)} → ${per(de.full.after)}`, `full plants per 100 m² deeper than 14 m, 2004–13 and ${late}, at the same ${Y1.depth_sites} sites`], [`${per(sh.full.before)} → ${per(sh.full.after)}`, 'at the same sites, shallower than 8 m'],
+    [`${de.down} of ${de.sites}`, 'of those sites have fewer full plants in the deep'], [`${few.back + some.back} of ${few.n + some.n}`, 'times a low mainland stretch came back the year after divers found 3 or fewer young plants per 100 m²']].map(([v, k]) => `<div class="tile"><div class="v">${v}</div><div class="k">${k}</div></div>`).join('');
+  $('depth-note').textContent = `The ${Y1.depth_sites} mainland sites with strips at all three depths both before 2014 and since 2019. Not every site was surveyed every year. Dashed lines mark 2014 and 2019.`;
+  drawDepth(null);
+  const rows = [['All three depths', `Mainland, ${Y1.depth_sites} sites`], ['San Diego County', 'San Diego County'], ['Los Angeles and Orange', 'Los Angeles and Orange'], ['North of Santa Monica', 'Santa Monica and north'], ['Rocky bottom only', 'Check: rocky bottom only'], ['Surveys within 3 weeks', 'Check: same time of year'], ['2014–18', 'Mainland, 2014–18 instead'], ['Islands', 'Channel Islands'], ['Central', 'Central California']];
+  dots('depth-change', rows.map(([w, label]) => ({ label, marks: Object.keys(BAND).map(b => { const r = dep(w, b); return r ? { v: r.full.x, ci: r.full.ci, color: BAND[b][1], text: `<b>${label}, ${BAND[b][0].toLowerCase()}</b><br>Full plants: ${per(r.full.before)} to ${per(r.full.after)} per 100 m² (${x2(r.full.x)})<br>95% interval ${x2(r.full.ci[0])} to ${x2(r.full.ci[1])}<br>Young plants: ${x2(r.young.x)}<br>Fewer full plants at ${r.down} of ${r.sites} sites` } : { v: null }; }) })), { min: 0, max: 2, step: .5, rh: 42, tick: v => '×' + v, axis: 'Full plants against 2004–13' });
+  dots('young-start', [[main, false, 'Mainland, few urchins'], ['Southern California islands', false, 'Islands, few urchins'], ['Southern California islands', true, 'Islands, dense urchins'], ['Central California', true, 'Central, dense urchins']].map(([z, d, label]) => { const r = st(z, d);
+    return { label, marks: [{ v: r.young, ci: r.young_ci, color: '--s1', text: `<b>${label}</b><br>Young plants in ${pct(r.young)} of ${r.n} surveys<br>95% interval ${pct(r.young_ci[0])} to ${pct(r.young_ci[1])}<br>Full plants in ${pct(r.full)}` }] }; }), { min: 0, max: 1, step: .25, rh: 40, tick: pct, axis: 'Surveys with a young plant' });
+  dots('young-signal', [['none', 'No young plants'], ['up to 3', 'Up to 3'], ['over 3', 'Over 3']].map(([k, label]) => ({ label, marks: [[main, '--s1', 'Mainland'], ['All three zones', '--s2', 'All three zones']].map(([z, color, n]) => { const r = sig(z, k); return { v: r.rate, ci: r.ci, color, text: `<b>${label}, ${n.toLowerCase()}</b><br>${r.back} of ${r.n} low stretch-years came back (${pct(r.rate)})` }; }) })), { min: 0, max: .5, step: .1, rh: 53, tick: pct, axis: 'Came back the next year' });
+  $('young-read').textContent = `Reading: whether young kelp starts depends on depth. Since 2019 the shallows have twice the young plants they had (${x2(sh.young.x)}) and at least as many full ones (${x2(sh.full.x)}, 95% interval ${x2(sh.full.ci[0])} to ${x2(sh.full.ci[1])}). At 8 to 14 m young plants are about as common (${x2(mi.young.x)}) but full ones have more than halved (${x2(mi.full.x)}). Deeper than 14 m young plants are down ${drop(de.young)} and full ones ${drop(de.full)}. ` +
+    `San Diego County (${x2(sd.full.x)} at ${sd.sites} deep sites) and Los Angeles and Orange (${x2(la.full.x)} at ${la.sites}) show the same thing separately. It began after the heatwave: the ${mid.sites} deep sites surveyed in 2014–18 were no worse then (${x2(mid.full.x)}). ` +
+    `Divers were at the same depths (${de.depth[0].toFixed(1)} and ${de.depth[1].toFixed(1)} m), on the same rock (${pct(de.rock[0])} and ${pct(de.rock[1])}), and urchins did not rise there (${per(de.urchins[0])} and ${per(de.urchins[1])} per m²). Deep water is usually the cooler, more nutrient-rich water, so heat alone should hit the shallows hardest. A loss that grows with depth is what a shortage of light would look like. We have not tested light yet. ` +
+    `This is not the urchin story either. On low Central California reefs with dense urchins, divers find a young plant in ${pct(st('Central California', true).young)} of surveys. On low mainland reefs they find one in ${pct(st(main, false).young)}.`;
+  $('young-read2').textContent = `Limits: one survey team covers nearly all the deep mainland sites. The other team has ${ucsb.sites} sites near Santa Barbara, which show no clear change at 8 to 14 m (${x2(ucsb.full.x)}, ${x2(ucsb.full.ci[0])} to ${x2(ucsb.full.ci[1])}), so the deep loss still needs independent confirmation. Most sites were first surveyed in 2007–12, good years for kelp. Scripps researchers who followed more than 14,000 plants off San Diego published shorter plant lives and smaller plants there in January 2026, so that part is not new. ` +
+    `They also found plants lived longest at their deepest sites, which does not sit easily with what we see since 2019. City of San Diego reports blame low light from plankton blooms for poor recruitment in the deep. ` +
+    `Two earlier ideas got weaker. Coralline turf has doubled, but mainland sites with more of it do not have fewer young plants the next year (rank correlation ${sg(turf.r)}, ${iv(turf.ci)}). And plants seemed to be dying sooner at sites taken as a whole, but that mostly goes away when each depth is compared with itself. The link between young plants and recoveries rests on ${many.back} mainland returns.`;
+}
+
 // ---- baselines
 function drawScores() {
   const S = D.scores[state.scoreRegion], max = Math.max(...D.models.flatMap(m => S[m])), best = [0, 1, 2, 3].map(h => Math.min(...D.models.map(m => S[m][h])));
@@ -865,14 +1058,19 @@ function drawTop() {
     `The loss kept growing after the heatwave: stretches stuck under 10% of a good year for three years running went from ${pct(at(2013))} in 2013 to ${pct(at(2016))} in 2016 and ${pct(at(lastY))} in ${lastY}.`,
     `The rise is mostly a failure to come back. Each year ${pct(eb.before.came_back)} of low stretches used to return; since 2014 it is ${pct(eb.after.came_back)}. Going low rose only from ${pct(eb.before.went_low)} to ${pct(eb.after.went_low)}.`,
     `A rule fitted before 2014 still held through 2018. From 2019 it expects ${pct(p2.expected)} of low stretches to return each year, given the real temperatures and surroundings, and ${pct(p2.observed)} did. ${now.low_4_plus} of ${now.known} stretches have now been low for four years or more.`,
-    `Urchins hold stretches down in the north and at the Channel Islands. Since 2014 a low stretch with 5 or more urchins per m² came back ${pct(U.back.split5[0].observed)} of the time, against ${pct(U.back.split5[1].observed)} with fewer. Counts rose after the canopy went, not before.`,
-    `The Southern California mainland, San Diego included, is low without urchins: ${uz('Southern California mainland').low_4} of ${uz('Southern California mainland').stretches} stretches have been low four years or more with ${per(uz('Southern California mainland').urchins_on_low)} urchins per m². Baja California holds ${pct(uz('Baja California').missing_share)} of the coast's missing recoveries and has no open diver counts.`
+    `Dense urchins go with failed recovery in the north and at the Channel Islands. Since 2014 a low stretch with 5 or more urchins per m² came back ${pct(U.back.split5[0].observed)} of the time, against ${pct(U.back.split5[1].observed)} with fewer. Counts rose after the canopy went, not before.`,
+    `The Southern California mainland, San Diego included, is low without urchins: ${uz('Southern California mainland').low_4} of ${uz('Southern California mainland').stretches} stretches have been low four years or more with ${per(uz('Southern California mainland').urchins_on_low)} urchins per m². Baja California holds ${pct(uz('Baja California').missing_share)} of the coast's missing recoveries and has no open diver counts.`,
+    `On the mainland, spore supply is not the answer: distance to living kelp explains ${pct(D.main.split[0].share)} of the fall in regrowth. Warm water fits 2014–18 but not ${D.main.eras[2]}, when ${pct1(D.main.water.observed.late)} of empty patches had kelp again against ${pct(Math.min(...D.main.water.models.map(x => x.expected.late)))} to ${pct(Math.max(...D.main.water.models.map(x => x.expected.late)))} expected. Coralline turf has doubled on the reef, but sites with more of it do not have fewer young plants the next year.`,
+    `Mainland kelp has retreated to the shallows. At the same ${D.young.depth_sites} dive sites, full plants since 2019 are at ×${D.young.depth[0].full.x.toFixed(2)} of their 2004–13 density under 8 m, ×${D.young.depth[1].full.x.toFixed(2)} at 8 to 14 m and ×${D.young.depth[2].full.x.toFixed(2)} deeper than 14 m. Urchins did not rise there. A shortage of light would look like this, but we have not tested light yet.`
   ].map(t => `<li>${t}</li>`).join('');
   $('pipe').innerHTML = [
     ['Kelp canopy', f(n.pixels) + ' pixels', `30 m Landsat pixels × ${n.quarters} quarters, ${n.first} to ${n.last}. Source: SBC LTER.`],
     ['Sea temperature', f(n.days) + ' days', 'Daily maps at 25 km. Source: NOAA OISST.'],
     ['Diver surveys', `${U.sites} sites`, `Urchins, their predators and kelp counted each summer, ${U.first} to ${U.last}. Sources: California statewide kelp forest monitoring, Reef Check California.`],
     ['Protected areas', `${U.mpa.stretches['no-take']} stretches`, 'have at least half their kelp inside a no-take reserve. Source: California Department of Fish and Wildlife.'],
+    ['Plant sizes', `${D.young.sites['Southern California mainland'] + D.young.sites['Southern California islands'] + D.young.sites['Central California']} sites`, 'Stipes on every giant kelp plant over 1 m, by depth. Source: California statewide kelp forest monitoring.'],
+    ['Reef cover', `${D.main.cover[0].sites} sites`, 'on the mainland surveyed both before 2014 and since 2019. Source: California statewide kelp forest monitoring.'],
+    ['Pier and nitrate', `${D.main.yearly.length} years`, 'Temperature at 5 m on Scripps Pier from the Shore Stations Program, and the NOAA upwelling nitrate index (from 1989).'],
     ['Modelling table', `${n.cells} stretches`, `About 5 km each, × ${n.quarters} quarters. Canopy seen in ${Math.round(n.observed * 100)}% of them. Heatwave thresholds set on 1984–2013 only.`],
     ['Split', `${n.split}`, `Fit on ${f(n.train_rows)} rows before it, score on ${f(n.test_rows)} rows from it on (one quarter ahead).`],
     ['Baselines', '5 forecasts', 'Scored by region and by how far ahead. See the table below.']
@@ -883,13 +1081,16 @@ function drawTop() {
 }
 
 function select(i) { state.sel = i; drawCoastOver(null); drawHead(); drawCell(null); drawScatter(); drawMap(); drawStuck(); }
-function drawAll() { drawCoast(); drawHead(); drawCell(null); drawStat(); drawScatter(); drawMap(); drawExplain(); drawLow(null); drawMoveTiles(); drawMoves(null); drawSpells(null); drawWhy(); drawUrchins(); drawScores(); }
+function drawAll() { drawCoast(); drawHead(); drawCell(null); drawStat(); drawScatter(); drawMap(); drawExplain(); drawLow(null); drawMoveTiles(); drawMoves(null); drawSpells(null); drawWhy(); drawUrchins(); drawMainland(); drawYoung(); drawScores(); }
 function seg(id, key, after) {
   $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; state[key] = b.dataset.v; [...$(id).children].forEach(x => x.setAttribute('aria-pressed', x === b)); after(); });
 }
 seg('layer', 'layer', drawCoast);
+seg('plant', 'plant', () => drawDepth(null));
 seg('metric', 'metric', () => { drawStat(); drawScatter(); drawMap(); });
 $('region').addEventListener('change', e => { state.region = +e.target.value; drawStat(); drawScatter(); drawMap(); });
+$('main-zone').innerHTML = M1.split.map(x => `<option>${x.zone}</option>`).join('');
+$('main-zone').addEventListener('change', e => { state.mainZone = e.target.value; drawDist(null); });
 $('score-region').addEventListener('change', e => { state.scoreRegion = e.target.value; drawScores(); });
 $('xvar').addEventListener('change', e => { state.xvar = e.target.value; drawStat(); drawScatter(); });
 $('low-region').addEventListener('change', e => { state.lowRegion = e.target.value; drawLow(null); });

@@ -5,3 +5,4 @@ build/
 # raw downloads are large and belong to their publishers; see README for where to get them
 data/*
 !data/derived/
+.vercel

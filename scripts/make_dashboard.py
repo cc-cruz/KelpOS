@@ -1,9 +1,9 @@
 """Build the research dashboard: dashboard/index.html, a single page with its data embedded.
 
-Reads the modelling table, the baseline scores and the resilience, low-state and urchin results, and writes them into
+Reads the modelling table, the baseline scores and the resilience, low-state, urchin, mainland and young-kelp results, and writes them into
 dashboard/template.html in place of __DATA__.
 
-usage: make_dashboard.py CELLS.nc BASELINES.csv RESILIENCE.json LOW_STATE.json URCHINS.json TEMPLATE.html OUT.html
+usage: make_dashboard.py CELLS.nc BASELINES.csv RESILIENCE.json LOW_STATE.json URCHINS.json MAINLAND.json YOUNG.json TEMPLATE.html OUT.html
 """
 import os, sys, json, datetime, warnings
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -43,6 +43,10 @@ with open(sys.argv[5]) as f:
     urch = json.load(f)
 dive = urch.pop("cells")
 assert len(dive["no_take"]) == C, "urchin results are for a different set of cells: rerun urchins.py"
+with open(sys.argv[6]) as f:
+    mainland = json.load(f)
+with open(sys.argv[7]) as f:
+    young = json.load(f)
 
 
 def ints(a, mult, missing=-1):
@@ -64,10 +68,10 @@ data = {
                "heat": int(heat_days[i]), "anom": num(heat_anom[i], 2), "warm": per_cell["warm_q"][i], "stuck": stuck[i], "urch": dive["urchins_recent"][i], "nt": dive["no_take"][i], "summer": num(summer[i], 1),
                "clim": [num(v, 2) for v in clim[i]]} for i in range(C)],
     "z": ints(z, 100), "anom": ints(t.anom, 10, -999), "mhw": ints(t.mhw, 1),
-    "scores": scores, "models": models, "res": res, "low": low, "urch": urch,
+    "scores": scores, "models": models, "res": res, "low": low, "urch": urch, "main": mainland, "young": young,
 }
-with open(sys.argv[6]) as f:
+with open(sys.argv[8]) as f:
     page = f.read().replace("__DATA__", json.dumps(data, separators=(",", ":")).replace("</", "<\\/"))
-with open(sys.argv[7], "w") as f:
+with open(sys.argv[9], "w") as f:
     f.write(page)
-print(f"wrote {sys.argv[7]}: {len(page) / 1e6:.2f} MB, {C} cells x {T} quarters")
+print(f"wrote {sys.argv[9]}: {len(page) / 1e6:.2f} MB, {C} cells x {T} quarters")

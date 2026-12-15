@@ -1,6 +1,6 @@
 """README figures as plain SVG, drawn from the result files so the numbers cannot drift from the analysis.
 
-usage: make_figures.py LOW_STATE.json URCHINS.json OUT_DIR
+usage: make_figures.py LOW_STATE.json URCHINS.json YOUNG.json OUT_DIR
 """
 import os, sys, json
 
@@ -58,13 +58,37 @@ def zones(urch):
     return page(w, h, "Observed and expected yearly recovery by zone, with urchin density", out)
 
 
+def depth(young):
+    """Full plants at the same mainland dive sites by depth, before 2014 and since 2019, with 95% intervals on the change."""
+    rows = [r for r in young["depth"] if r["what"] == "All three depths"]
+    w, l, r, t, rh, top = 860, 240, 220, 96, 56, 12
+    h = t + rh * len(rows) + 40
+    X = lambda v: l + v / top * (w - l - r)
+    out = [text(20, 26, f"Full-grown kelp at the same {rows[0]['sites']} Southern California mainland sites", size=17, weight=650)]
+    for x, col, name in ((20, ORANGE, "2004–13"), (110, BLUE, f"{young['late']}")):
+        out += [f'<circle cx="{x + 6}" cy="48" r="6" fill="{col}"/>', text(x + 18, 53, name, fill=SOFT)]
+    out.append(text(w - 20, t - 12, "Change (95% interval)", "end", 12, SOFT))
+    for k in range(0, top + 1, 2):
+        out += [f'<line x1="{X(k):.1f}" x2="{X(k):.1f}" y1="{t}" y2="{h - 40}" stroke="{GRID}"/>', text(X(k), h - 22, k, "middle", 12, SOFT)]
+    out.append(text(X(top / 2), h - 5, "Plants per 100 m²", "middle", 12, SOFT))
+    for i, z in enumerate(rows):
+        y, f = t + rh * (i + .5), z["full"]
+        out += [text(l - 14, y + 4, {"under 8": "Under 8 m", "8 to 14": "8 to 14 m", "over 14": "Over 14 m"}[z["band"]], "end"),
+                f'<line x1="{X(f["before"]):.1f}" x2="{X(f["after"]):.1f}" y1="{y}" y2="{y}" stroke="#b9b9b9" stroke-width="2"/>',
+                f'<circle cx="{X(f["before"]):.1f}" cy="{y}" r="6" fill="{ORANGE}"/>', f'<circle cx="{X(f["after"]):.1f}" cy="{y}" r="6" fill="{BLUE}"/>',
+                text(w - 20, y + 4, f"×{f['x']:.2f} ({f['ci'][0]:.2f} to {f['ci'][1]:.2f})", "end")]
+    return page(w, h, "Full-grown kelp plants by depth, before 2014 and since 2019", out)
+
+
 if __name__ == "__main__":
     with open(sys.argv[1]) as f:
         low = json.load(f)
     with open(sys.argv[2]) as f:
         urch = json.load(f)
-    os.makedirs(sys.argv[3], exist_ok=True)
-    for name, svg in (("recovery.svg", recovery(low)), ("zones.svg", zones(urch))):
-        with open(os.path.join(sys.argv[3], name), "w") as f:
+    with open(sys.argv[3]) as f:
+        young = json.load(f)
+    os.makedirs(sys.argv[4], exist_ok=True)
+    for name, svg in (("recovery.svg", recovery(low)), ("zones.svg", zones(urch)), ("depth.svg", depth(young))):
+        with open(os.path.join(sys.argv[4], name), "w") as f:
             f.write(svg)
-        print("wrote", os.path.join(sys.argv[3], name))
+        print("wrote", os.path.join(sys.argv[4], name))
