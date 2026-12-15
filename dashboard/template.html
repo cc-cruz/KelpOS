@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kelp research dashboard</title>
+<style>
+/* Layout: one column of full-width cards, summary first. The coast-over-time figure is the centrepiece; the
+   selected cell's chart sits under it on the same time axis, so the two read as one. */
+:root {
+  color-scheme: light;
+  --plane: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink2: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,.10); --shade: rgba(11,11,11,.045);
+  --s1: #257de0; --s2: #f47230; --dim: #b9b9b9; --missing: #dedede; --good: #006c10;
+  --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --plane: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,.10); --shade: rgba(255,255,255,.06);
+    --s1: #338ced; --s2: #e76624; --dim: #555555; --missing: #3a3a3a; --good: #53c556;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --plane: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c;
+  --grid: #303030; --axis: #474747; --border: rgba(255,255,255,.10); --shade: rgba(255,255,255,.06);
+  --s1: #338ced; --s2: #e76624; --dim: #555555; --missing: #3a3a3a; --good: #53c556;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--plane); color: var(--ink); font: 14px/1.5 var(--font); }
+main { max-width: 1120px; margin: 0 auto; padding: 24px 20px 48px; display: flex; flex-direction: column; gap: 16px; }
+h1 { font-size: 24px; line-height: 1.2; margin: 0; font-weight: 650; text-wrap: balance; }
+h2 { font-size: 16px; line-height: 1.3; margin: 0 0 4px; font-weight: 650; text-wrap: balance; }
+p { margin: 0; max-width: 72ch; }
+.sub, .cap { color: var(--ink2); }
+.cap { font-size: 12.5px; }
+h3 { font-size: 14px; line-height: 1.3; margin: 8px 0 0; font-weight: 650; }
+.read { border-left: 3px solid var(--s1); padding-left: 12px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.chip { font-size: 12.5px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); white-space: nowrap; }
+.chip.done { color: var(--good); }
+.chip.now { border-color: var(--s1); color: var(--s1); font-weight: 600; }
+.chip.todo { color: var(--ink2); }
+ol.know { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; max-width: 80ch; }
+.pipe { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+.step { border: 1px solid var(--border); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 4px; }
+.step b { font-size: 13px; }
+.step .big { font-size: 20px; font-weight: 650; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.step span { font-size: 12.5px; color: var(--ink2); }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.seg button { font: inherit; font-size: 13px; padding: 5px 12px; background: transparent; color: var(--ink); border: 0; border-right: 1px solid var(--border); cursor: pointer; }
+.seg button:last-child { border-right: 0; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+button:focus-visible, select:focus-visible, canvas:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
+select { font: inherit; font-size: 13px; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); }
+.fig { position: relative; min-width: 0; }
+.fig canvas { display: block; }
+.fig canvas.over { position: absolute; left: 0; top: 0; pointer-events: none; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; font-size: 12.5px; color: var(--ink2); }
+.legend canvas { border-radius: 3px; }
+.sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 5px; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; vertical-align: 0; margin-right: 5px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+.tile { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+.tile .v { font-size: 20px; font-weight: 650; line-height: 1.2; }
+.tile .k { font-size: 12px; color: var(--ink2); }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) 364px; gap: 16px; }
+.half { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.half > div { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+@media (max-width: 800px) { .two, .half { grid-template-columns: minmax(0, 1fr); } }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--grid); font-size: 13px; }
+thead th { color: var(--ink2); font-weight: 500; font-size: 12.5px; }
+tbody th { font-weight: 500; }
+td { position: relative; min-width: 110px; }
+td .bar { position: absolute; left: 0; top: 6px; bottom: 6px; background: var(--s1); opacity: .16; border-radius: 0 4px 4px 0; }
+td .num { position: relative; }
+td.best .num { font-weight: 700; }
+td .tag { position: relative; margin-left: 6px; font-size: 11px; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--good); color: var(--good); }
+#zone-table { min-width: 900px; }
+#zone-table td:last-child { min-width: 280px; }
+dl.choices { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; }
+dl.choices div { border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+dl.choices dt { font-weight: 650; margin-bottom: 2px; }
+dl.choices dd { margin: 0; color: var(--ink2); font-size: 13px; }
+dl.choices dd b { color: var(--ink); font-weight: 600; }
+#tip { position: fixed; z-index: 10; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 12.5px; line-height: 1.45; box-shadow: 0 4px 16px rgba(0,0,0,.14); max-width: 280px; display: none; }
+</style>
+</head>
+<body>
+<main>
+  <header class="card" id="top">
+    <h1>Kelp forest research</h1>
+    <p class="sub">Can we predict where kelp canopy is lost and where it holds, from Baja California to Washington? Built <span id="built"></span> from open satellite and diver-survey data.</p>
+    <div class="row" aria-label="Progress">
+      <span class="chip done">✓ Data in</span>
+      <span class="chip done">✓ Modelling table</span>
+      <span class="chip done">✓ Baselines scored</span>
+      <span class="chip done">✓ Resilience analysis</span>
+      <span class="chip done">✓ Low-state analysis, first pass</span>
+      <span class="chip done">✓ Urchin test</span>
+      <span class="chip now">● Choosing the next question</span>
+      <span class="chip todo">○ Learned model, not started</span>
+    </div>
+    <h2>What we know so far</h2>
+    <ol class="know" id="know"></ol>
+  </header>
+
+  <section class="card" id="pipeline">
+    <h2>How the data flows</h2>
+    <div class="pipe" id="pipe"></div>
+  </section>
+
+  <section class="card" id="coast-card">
+    <h2>The coast over time</h2>
+    <p class="cap">Each row is one stretch of coast about 5 km long, ordered south (bottom) to north (top). Each column is one quarter. Dashed line: 2014, where scoring starts. Point at the figure to read a value; click a row to open it below.</p>
+    <div class="row">
+      <div class="seg" role="group" aria-label="What to show" id="layer">
+        <button type="button" data-v="canopy" aria-pressed="true">Kelp canopy</button>
+        <button type="button" data-v="anom" aria-pressed="false">Temperature vs normal</button>
+        <button type="button" data-v="mhw" aria-pressed="false">Heatwave days</button>
+      </div>
+    </div>
+    <div class="fig"><canvas id="coast" tabindex="0" aria-label="Heatmap of the coast over time"></canvas><canvas id="coast-over" class="over"></canvas></div>
+    <div class="legend" id="coast-legend"></div>
+  </section>
+
+  <section class="card" id="cell-card">
+    <h2 id="cell-title">Selected stretch of coast</h2>
+    <div class="tiles" id="tiles"></div>
+    <div class="fig"><canvas id="cell" tabindex="0" aria-label="Canopy and heatwave days for the selected stretch"></canvas></div>
+    <div class="legend">
+      <span><span class="sw" style="background:var(--s1)"></span>Canopy (1.0 is this stretch's good year before 2014)</span>
+      <span><span class="sw" style="background:var(--ink2)"></span>Its usual seasonal level, 1984–2013 (dashed)</span>
+      <span><span class="sw" style="background:var(--s2)"></span>Heatwave days per quarter (lower panel, 0 to 92)</span>
+      <span><span class="sw" style="background:var(--shade); border:1px solid var(--border)"></span>Scored period, 2014 on</span>
+    </div>
+  </section>
+
+  <section class="card" id="resilience">
+    <h2>Did more heat mean more loss?</h2>
+    <p class="cap">Each dot is one stretch of coast. Up is canopy kept (yearly peak in the chosen period, divided by 2004–13). Right is more heat in 2014–16, measured the way you pick. If heat alone decided it, the dots would slope down to the right. Click a dot to open that stretch above.</p>
+    <div class="row">
+      <div class="seg" role="group" aria-label="Period" id="metric">
+        <button type="button" data-v="during" aria-pressed="true">During the heatwave, 2014–16</button>
+        <button type="button" data-v="after" aria-pressed="false">After, 2017–22</button>
+        <button type="button" data-v="recent" aria-pressed="false">Recent, 2023–26</button>
+      </div>
+      <select id="xvar" aria-label="Measure of heat">
+        <option value="heat">Heat: heatwave days</option>
+        <option value="warm">Heat: warmest quarter, °C</option>
+        <option value="anom">Heat: temperature vs normal, °C</option>
+      </select>
+      <select id="region" aria-label="Highlight a region"></select>
+    </div>
+    <p id="stat"></p>
+    <div class="two">
+      <div class="fig"><canvas id="scatter" tabindex="0" aria-label="Scatter of heat exposure against canopy kept"></canvas></div>
+      <div class="fig"><canvas id="map" tabindex="0" aria-label="Map of the coast coloured by canopy kept"></canvas></div>
+    </div>
+    <div class="legend" id="res-legend"></div>
+  </section>
+
+  <section class="card" id="explain">
+    <h2>What explains which stretches lost canopy?</h2>
+    <p class="cap">Loss is a stretch's yearly peak canopy in the event years divided by the years before, on a log scale. Lines are 95% intervals from resampling whole 1° blocks of coast, because neighbouring stretches are not independent.</p>
+    <div class="row">
+      <div class="seg" role="group" aria-label="Event" id="ev">
+        <button type="button" data-v="2014-16" aria-pressed="true">2014–16 heatwave</button>
+        <button type="button" data-v="1997-98" aria-pressed="false">1997–98 El Niño</button>
+      </div>
+      <div class="seg" role="group" aria-label="Response" id="resp">
+        <button type="button" data-v="resist" aria-pressed="true">Loss during the event</button>
+        <button type="button" data-v="recover" aria-pressed="false">Level in the years after</button>
+      </div>
+    </div>
+    <h3>Which measure of heat tracks it?</h3>
+    <p class="cap">Rank correlation of each heat measure with the response. Left of zero means stretches with more heat ended lower.</p>
+    <div class="fig"><canvas id="heatfig" tabindex="0" aria-label="Rank correlation of each heat measure with canopy loss"></canvas></div>
+    <div class="legend">
+      <span><span class="dot" style="background:var(--s1)"></span>All stretches compared together</span>
+      <span><span class="dot" style="background:var(--s2)"></span>Each stretch compared only within its region</span>
+    </div>
+    <h3>Can anything predict it on coast the model never saw?</h3>
+    <p class="cap">A random forest is fitted without one 1° block of coast, then predicts that block. Zero is no better than guessing the region's average; left of zero is worse.</p>
+    <div class="fig"><canvas id="skillfig" tabindex="0" aria-label="Held-out skill of each set of predictors"></canvas></div>
+    <h3>Does the heatwave pattern differ from a quiet three years?</h3>
+    <p class="cap">The same three measurements for every three-year window from 1999 to 2013, when there was no event (grey), and for 2014–16 (blue). All compare stretches within their region.</p>
+    <div class="fig"><canvas id="placebofig" tabindex="0" aria-label="The heatwave compared with quiet three-year windows"></canvas></div>
+    <div class="legend">
+      <span><span class="dot" style="background:var(--dim)"></span>Quiet three-year windows</span>
+      <span><span class="dot" style="background:var(--s1)"></span>2014–16 heatwave</span>
+    </div>
+    <p class="read" id="explain-read"></p>
+  </section>
+
+  <section class="card" id="lowstate">
+    <h2>The loss kept growing after the heatwave ended</h2>
+    <p class="cap">Share of stretches whose yearly peak stayed under 10% of a good year for three years running. Shaded: the two big warm events.</p>
+    <div class="row"><label for="low-region" class="cap">Region</label><select id="low-region"></select></div>
+    <div class="fig"><canvas id="low" tabindex="0" aria-label="Share of stretches in a prolonged low state, by year"></canvas></div>
+    <div class="legend" id="low-legend"></div>
+    <p class="read" id="low-read"></p>
+  </section>
+
+  <section class="card" id="moves">
+    <h2>Going low got a little more common. Coming back got rare.</h2>
+    <p class="cap">A stretch counts as low once its yearly peak drops under 10% of a good year, and as back once it reaches 25%. <span id="moves-note"></span></p>
+    <div class="row"><label for="move-region" class="cap">Region</label><select id="move-region"></select></div>
+    <div class="tiles" id="move-tiles"></div>
+    <div class="fig"><canvas id="moves-fig" tabindex="0" aria-label="Yearly share of stretches that went low and that came back"></canvas></div>
+    <div class="legend">
+      <span><span class="sw" style="background:var(--s1)"></span>What happened</span>
+      <span><span class="dot" style="background:var(--s2)"></span>What a rule fitted on years before 2014 expects, given the conditions that really occurred</span>
+      <span>Dashed: average before 2014 and since</span>
+      <span><span class="sw" style="background:var(--shade); border:1px solid var(--border)"></span>2014 on</span>
+    </div>
+    <h3>How long a low spell lasts, by when it began</h3>
+    <p class="cap">Share of spells still low after each year, counting only spells whose start was seen. Spells that have not ended yet are allowed for.</p>
+    <div class="fig"><canvas id="spell-fig" tabindex="0" aria-label="Share of low spells still low, by years since they began"></canvas></div>
+    <div class="legend">
+      <span><span class="sw" style="background:var(--s1)"></span>Began in the 2014–16 heatwave</span>
+      <span><span class="sw" style="background:var(--s2)"></span>Began 2017–2022</span>
+      <span><span class="sw" style="background:var(--dim)"></span>Began before 2014 (three groups; point at the chart to tell them apart)</span>
+    </div>
+  </section>
+
+  <section class="card" id="why">
+    <h2>Why don't they come back?</h2>
+    <p class="cap">A rule for a low stretch's yearly chance of coming back was fitted on years before 2014 only, using temperature, the canopy around the stretch, its own history and the place. It was then given the conditions that really occurred from 2014 on.</p>
+    <h3>What the old rule expects, and what happened</h3>
+    <div class="fig"><canvas id="whatif-fig" tabindex="0" aria-label="Expected yearly chance of coming back under different conditions"></canvas></div>
+    <div class="two">
+      <div>
+        <h3>Chance of coming back, by years already low</h3>
+        <div class="fig"><canvas id="dur-fig" tabindex="0" aria-label="Chance of coming back by years already low"></canvas></div>
+        <div class="legend">
+          <span><span class="sw" style="background:var(--s1)"></span>2014 on, what happened</span>
+          <span><span class="sw" style="background:var(--s2)"></span>2014 on, what the old rule expects</span>
+          <span><span class="sw" style="background:var(--ink2)"></span>Before 2014, what happened</span>
+        </div>
+        <h3>What goes with coming back</h3>
+        <p class="cap">Odds of coming back for one standard deviation more of each condition, all years together with region alongside. Right of ×1 means more likely.</p>
+        <div class="fig"><canvas id="effects-fig" tabindex="0" aria-label="Odds of coming back for each condition"></canvas></div>
+      </div>
+      <div>
+        <h3 id="stuck-title">Where things stand</h3>
+        <div class="fig"><canvas id="stuck-map" tabindex="0" aria-label="Map of stretches by years spent low"></canvas></div>
+        <div class="legend" id="stuck-legend"></div>
+      </div>
+    </div>
+    <p class="read" id="why-read"></p>
+  </section>
+
+  <section class="card" id="urchins">
+    <h2>Urchins fit the north and the islands. The Southern California mainland is low without them.</h2>
+    <p class="cap">Each summer divers count purple and red urchins along 60 m² strips of reef. <span id="urch-note"></span> A stretch's count is the average over its sites that summer, and it is always set against what the canopy did the following year.</p>
+    <div class="tiles" id="urch-tiles"></div>
+    <h3>Urchins per m² on surveyed stretches, by year</h3>
+    <p class="cap">The line is the middle stretch each year and the band is the middle half. The dashed line marks 2014. The sea stars that eat urchins died off along the whole coast in 2013–14.</p>
+    <div class="fig"><canvas id="urch-years" tabindex="0" aria-label="Urchins per square metre by year in three regions"></canvas></div>
+    <div class="half">
+      <div>
+        <h3>Chance a low stretch came back, by urchins the summer before</h3>
+        <p class="cap">2014 on. The old rule is the one fitted before 2014 on temperature, surroundings, history and place. It knows nothing about urchins.</p>
+        <div class="fig"><canvas id="urch-back" tabindex="0" aria-label="Share of low stretches that came back, by urchin density"></canvas></div>
+        <div class="legend">
+          <span><span class="dot" style="background:var(--s1)"></span>What happened, with 95% interval</span>
+          <span><span class="dot" style="background:var(--s2)"></span>What the old rule expects</span>
+        </div>
+      </div>
+      <div>
+        <h3>Urchins before and after a stretch went low</h3>
+        <p class="cap">Middle count across surveyed stretches whose low spell began in 2014–21. The shaded years are the low spell.</p>
+        <div class="fig"><canvas id="urch-event" tabindex="0" aria-label="Urchins per square metre by years from the start of a low spell"></canvas></div>
+        <div class="legend">
+          <span><span class="sw" style="background:var(--s2)"></span>Spells that lasted 4 years or more</span>
+          <span><span class="sw" style="background:var(--s1)"></span>Shorter spells</span>
+        </div>
+      </div>
+    </div>
+    <h3>Where the missing recoveries are</h3>
+    <p class="cap">A missing recovery is a return the old rule expected since 2014 that did not happen. This table covers every stretch on the coast, surveyed or not.</p>
+    <div class="scroll"><table id="zone-table"></table></div>
+    <h3>No-take reserves, as a stand-in for urchin predators</h3>
+    <p class="cap" id="mpa-note"></p>
+    <div class="fig"><canvas id="mpa-fig" tabindex="0" aria-label="Yearly rates of going low and coming back, inside and outside no-take reserves"></canvas></div>
+    <div class="legend">
+      <span><span class="dot" style="background:var(--s1)"></span>At least half the kelp inside a no-take reserve</span>
+      <span><span class="dot" style="background:var(--s2)"></span>No protected kelp</span>
+    </div>
+    <p class="read" id="urch-read"></p>
+    <p class="read" id="urch-read2"></p>
+  </section>
+
+  <section class="card" id="scores">
+    <h2>Baselines any model has to beat</h2>
+    <p class="cap">Average error on 2014 onward, in units where 1.0 is a stretch's good-year canopy before 2014. Lower is better. Every forecast was fitted only on data through 2013.</p>
+    <div class="row"><label for="score-region" class="cap">Region</label><select id="score-region"></select></div>
+    <div class="scroll"><table id="score-table"></table></div>
+  </section>
+
+  <section class="card" id="choices">
+    <h2>Choices you can push on</h2>
+    <p class="cap">Each of these was my call. Any of them can change, and some would change the results.</p>
+    <dl class="choices">
+      <div><dt>Cell size: about 5 km</dt><dd>Pixels are grouped into 0.05° cells with at least 100 kelp pixels. <b>Smaller cells</b> give more rows and finer detail but noisier values, and temperature is only known at 25 km.</dd></div>
+      <div><dt>Canopy scale: each stretch against itself</dt><dd>Canopy is divided by the stretch's own 95th percentile before 2014. That makes big and small beds comparable but <b>hides absolute area</b>, so a tiny bed counts as much as Point Loma.</dd></div>
+      <div><dt>Split: nothing after 2013 is used to fit</dt><dd>This tests whether a model survives a regime it never saw. A working forecaster would <b>refit every year</b>, which is easier and arguably fairer.</dd></div>
+      <div><dt>Heatwave: hot for the place and season</dt><dd>A heatwave day is above the local 90th percentile (set on 1984–2013) for 5 days or more. Kelp may care more about <b>absolute temperature</b>, which is tied to nutrients.</dd></div>
+      <div><dt>Score: average error on canopy level</dt><dd>This rewards predicting no change, which is why "stays as it is" looks good in Northern California. We still need a <b>score for losses and recoveries</b>.</dd></div>
+      <div><dt>Loss window: all of 2014–16</dt><dd>In the south the 2014 peak came before the warm water. Using <b>2015–16 only</b>, absolute temperature shows a weak link to loss (−0.25, interval −0.43 to +0.04). I tried this after seeing the main result, so treat it as a hint.</dd></div>
+      <div><dt>Low and back: 10% and 25% of a good year</dt><dd id="check-range"></dd></div>
+      <div><dt>Urchin-dense: 5 or more per m²</dt><dd id="urch-checks"></dd></div>
+      <div><dt>Dive sites: nearest stretch within 4 km</dt><dd id="urch-match"></dd></div>
+      <div><dt>Missing drivers</dt><dd>No <b>waves, nutrients or depth</b> yet, and no urchin counts for Baja California. 2023 was a coast-wide low with few heatwave days, which points at storms.</dd></div>
+    </dl>
+  </section>
+</main>
+<div id="tip" role="status"></div>
+
+<script type="application/json" id="data">__DATA__</script>
+<script>
+const D = JSON.parse(document.getElementById('data').textContent);
+const C = D.cells.length, T = D.year.length, TS = D.year.findIndex(y => y >= D.counts.split);
+const $ = id => document.getElementById(id);
+const FONT = getComputedStyle(document.documentElement).getPropertyValue('--font').trim();
+const SHORT = ['Baja', 'S. California', 'C. California', 'N. California', 'Oregon–Wash.'];
+const NAMES = { last_year: 'Same quarter last year', linear: 'Linear: canopy history + temperature', persistence: 'Stays as it is now', temperature: 'Temperature only', climatology: 'Usual seasonal level, 1984–2013' };
+const PERIOD = { during: '2014–16', after: '2017–22', recent: '2023–26' };
+const PLACES = [['Cape Flattery', 48.38, -124.72], ['Cape Blanco', 42.84, -124.56], ['Cape Mendocino', 40.44, -124.41], ['San Francisco', 37.8, -122.5], ['Monterey', 36.6, -121.9], ['Pt Conception', 34.45, -120.47], ['San Diego', 32.7, -117.2], ['Ensenada', 31.87, -116.6], ['Punta Eugenia', 27.85, -115.08]];
+const nearestCell = (lat, lon) => D.cells.reduce((b, c, i) => Math.hypot(c.lat - lat, c.lon - lon) < Math.hypot(D.cells[b].lat - lat, D.cells[b].lon - lon) ? i : b, 0);
+const state = { sel: nearestCell(32.69, -117.26), layer: 'canopy', metric: 'during', region: -1, scoreRegion: 'All regions', xvar: 'heat', ev: '2014-16', resp: 'resist', lowRegion: 'All regions', moveRegion: 'All regions' };
+const XV = { heat: ['Heatwave days, 2014–16', 'heatwave days'], warm: ['Warmest quarter in 2014–16, °C', 'warmest-quarter temperature'], anom: ['Temperature vs normal in 2014–16, °C', 'temperature vs normal'] };
+const xval = i => D.cells[i][state.xvar];
+const sg = (v, nd = 2) => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(nd);
+const iv = ci => `95% interval ${sg(ci[0])} to ${sg(ci[1])}`;
+const pct = v => Math.round(v * 100) + '%';
+
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const isDark = () => { const t = document.documentElement.dataset.theme; return t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches); };
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const ramp = stops => { const s = stops.map(hex); return t => { t = Math.max(0, Math.min(1, t)) * (s.length - 1); const i = Math.min(s.length - 2, Math.floor(t)), f = t - i; return [0, 1, 2].map(k => Math.round(s[i][k] + (s[i + 1][k] - s[i][k]) * f)); }; };
+const rgb = a => `rgb(${a[0]},${a[1]},${a[2]})`;
+const q = t => `${D.year[t]} Q${D.quarter[t]}`;
+const pos = c => `${c.lat.toFixed(2)}°N ${Math.abs(c.lon).toFixed(2)}°W`;
+
+// One hue for magnitude, two hues round a neutral midpoint for above/below. Each has its own steps for the dark surface.
+function ramps() {
+  const d = isDark();
+  return {
+    blue: ramp(d ? ['#1b2633', '#0e3d7e', '#1757ac', '#2370cd', '#338ced', '#6aabf1', '#9dc8f7', '#cce3fd'] : ['#eef4fb', '#cce3fd', '#9dc8f7', '#6aabf1', '#338ced', '#2370cd', '#1757ac', '#0e3d7e']),
+    orange: ramp(d ? ['#2a1f19', '#6b2f10', '#a84a18', '#e76624', '#f29a6b', '#f8c9ae'] : ['#fdf1ea', '#fbd3bd', '#f7a67a', '#f47230', '#c9531a', '#8f3a12']),
+    // 0 = cool or loss end, 0.5 = neutral, 1 = warm or gain end; callers pick which way round.
+    coolWarm: ramp(d ? ['#9dc8f7', '#338ced', '#1f4f86', '#383838', '#8a3233', '#eb6263', '#f6a5a5'] : ['#0f4a96', '#257de0', '#84b9f3', '#efefef', '#f2a3a3', '#ec4647', '#a31d1e'])
+  };
+}
+function layerDefs() {
+  const R = ramps();
+  return {
+    canopy: { get: (i, t) => { const v = D.z[i * T + t]; return v < 0 ? null : v / 100; }, color: v => R.blue(v / 1.2), ends: ['no canopy', 'a good year or more'], scale: R.blue },
+    anom: { get: (i, t) => { const v = D.anom[i * T + t]; return v === -999 ? null : v / 10; }, color: v => R.coolWarm((v + 3) / 6), ends: ['3 °C cooler than normal', '3 °C warmer'], scale: R.coolWarm },
+    mhw: { get: (i, t) => { const v = D.mhw[i * T + t]; return v < 0 ? null : v; }, color: v => R.orange(v / 92), ends: ['0 days', '92 days (the whole quarter)'], scale: R.orange }
+  };
+}
+
+function fit(cv, h) {
+  const w = cv.parentElement.clientWidth, d = window.devicePixelRatio || 1;
+  cv.width = Math.round(w * d); cv.height = Math.round(h * d); cv.style.width = w + 'px'; cv.style.height = h + 'px';
+  const c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, h);
+  return [c, w];
+}
+const line = (c, x0, y0, x1, y1) => { c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); };
+const tip = $('tip');
+function showTip(e, html) {
+  tip.innerHTML = html; tip.style.display = 'block';
+  const r = tip.getBoundingClientRect();
+  tip.style.left = Math.max(8, Math.min(window.innerWidth - r.width - 8, e.clientX + 14)) + 'px';
+  tip.style.top = Math.max(8, Math.min(window.innerHeight - r.height - 8, e.clientY + 14)) + 'px';
+}
+const hideTip = () => { tip.style.display = 'none'; };
+const local = (cv, e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+
+// ---- the coast over time
+const CH = 470; let G = null;
+function drawCoast() {
+  const L = layerDefs()[state.layer], [c, W] = fit($('coast'), CH);
+  G = { l: W < 620 ? 96 : 156, r: 14, t: 8, b: 24 }; G.w = W - G.l - G.r; G.h = CH - G.t - G.b;
+  const off = document.createElement('canvas'); off.width = T; off.height = C;
+  const o = off.getContext('2d'), img = o.createImageData(T, C), miss = hex(css('--missing'));
+  for (let i = 0; i < C; i++) for (let t = 0; t < T; t++) {
+    const v = L.get(i, t), col = v == null ? miss : L.color(v), p = ((C - 1 - i) * T + t) * 4;
+    img.data[p] = col[0]; img.data[p + 1] = col[1]; img.data[p + 2] = col[2]; img.data[p + 3] = 255;
+  }
+  o.putImageData(img, 0, 0); c.imageSmoothingEnabled = false; c.drawImage(off, G.l, G.t, G.w, G.h);
+  c.textBaseline = 'middle'; c.textAlign = 'right';
+  D.regions.forEach((name, r) => {
+    const idx = []; D.cells.forEach((x, i) => { if (x.r === r) idx.push(i); });
+    if (!idx.length) return;
+    const lo = idx[0], hi = idx[idx.length - 1], y0 = G.t + (C - 1 - hi) / C * G.h, y1 = G.t + (C - lo) / C * G.h, tall = y1 - y0 > 36;
+    c.fillStyle = css('--ink'); c.font = '12px ' + FONT; c.fillText(W < 620 ? SHORT[r] : name, G.l - 10, (y0 + y1) / 2 - (tall ? 7 : 0));
+    if (tall) { c.fillStyle = css('--ink2'); c.font = '11px ' + FONT; c.fillText(`${D.cells[lo].lat.toFixed(1)}–${D.cells[hi].lat.toFixed(1)}°N`, G.l - 10, (y0 + y1) / 2 + 8); }
+    if (r > 0) { c.strokeStyle = css('--surface'); c.lineWidth = 2; line(c, G.l, y1, G.l + G.w, y1); }
+  });
+  yearAxis(c, G, G.t + G.h);
+  const xs = G.l + TS / T * G.w; c.strokeStyle = css('--ink'); c.lineWidth = 1.5; c.setLineDash([4, 3]); line(c, xs, G.t, xs, G.t + G.h); c.setLineDash([]);
+  // legend
+  const lg = $('coast-legend'); lg.innerHTML = `<span>${L.ends[0]}</span><canvas id="lgbar" width="160" height="12"></canvas><span>${L.ends[1]}</span><span><span class="sw" style="background:var(--missing)"></span>not observed (cloud or no satellite pass)</span>`;
+  const b = $('lgbar').getContext('2d'); for (let x = 0; x < 160; x++) { b.fillStyle = rgb(L.scale(x / 159)); b.fillRect(x, 0, 1, 12); }
+  drawCoastOver(null);
+}
+function yearAxis(c, g, y) {
+  c.textAlign = 'center'; c.textBaseline = 'top'; c.font = '11px ' + FONT;
+  for (let t = 0; t < T; t++) if (D.quarter[t] === 1 && D.year[t] % 5 === 0) {
+    const x = g.l + t / T * g.w; c.strokeStyle = css('--axis'); c.lineWidth = 1; line(c, x, y, x, y + 4);
+    c.fillStyle = css('--ink2'); c.fillText(D.year[t], x, y + 7);
+  }
+}
+function drawCoastOver(h) {
+  const [c] = fit($('coast-over'), CH);
+  const ys = G.t + (C - 1 - state.sel + 0.5) / C * G.h;
+  c.fillStyle = css('--ink'); c.beginPath(); c.moveTo(G.l - 7, ys - 5); c.lineTo(G.l - 1, ys); c.lineTo(G.l - 7, ys + 5); c.fill();
+  c.beginPath(); c.moveTo(G.l + G.w + 7, ys - 5); c.lineTo(G.l + G.w + 1, ys); c.lineTo(G.l + G.w + 7, ys + 5); c.fill();
+  c.strokeStyle = css('--ink'); c.globalAlpha = .22; c.lineWidth = 1; line(c, G.l, ys, G.l + G.w, ys); c.globalAlpha = 1;
+  if (h) { c.strokeStyle = css('--ink'); c.globalAlpha = .35; line(c, h.x, G.t, h.x, G.t + G.h); line(c, G.l, h.y, G.l + G.w, h.y); c.globalAlpha = 1; }
+}
+function coastAt(e) {
+  const [x, y] = local($('coast'), e), t = Math.floor((x - G.l) / G.w * T), i = C - 1 - Math.floor((y - G.t) / G.h * C);
+  return t >= 0 && t < T && i >= 0 && i < C ? { x, y, t, i } : null;
+}
+function quarterTip(i, t) {
+  const cell = D.cells[i], z = D.z[i * T + t], a = D.anom[i * T + t], m = D.mhw[i * T + t];
+  return `<b>${q(t)}</b> · ${pos(cell)}<br>` +
+    (z < 0 ? 'Canopy not observed' : `Canopy ${(z / 100).toFixed(2)} of a good year (about ${Math.round(z / 100 * cell.good_ha)} ha)`) + '<br>' +
+    (a === -999 ? '' : `Temperature ${a >= 0 ? '+' : '−'}${Math.abs(a / 10).toFixed(1)} °C vs normal<br>`) + `Heatwave days ${m}`;
+}
+$('coast').addEventListener('pointermove', e => { const h = coastAt(e); if (!h) { hideTip(); drawCoastOver(null); return; } drawCoastOver(h); showTip(e, quarterTip(h.i, h.t) + `<br><span style="color:var(--ink2)">${D.regions[D.cells[h.i].r]}. Click to open.</span>`); });
+$('coast').addEventListener('pointerleave', () => { hideTip(); drawCoastOver(null); });
+$('coast').addEventListener('click', e => { const h = coastAt(e); if (h) select(h.i); });
+
+// ---- the selected stretch
+function drawHead() {
+  const c = D.cells[state.sel], f = v => v == null ? '—' : v.toFixed(2);
+  $('cell-title').textContent = `Selected stretch: ${pos(c)}, ${D.regions[c.r]}`;
+  $('tiles').innerHTML = [['Habitat', Math.round(c.ha) + ' ha'], ['Before, 2004–13', f(c.base)], ['Heatwave, 2014–16', f(c.during)], ['After, 2017–22', f(c.after)], ['Recent, 2023–26', f(c.recent)], ['Heatwave days, 2014–16', c.heat + ' of 1,096']]
+    .map(([k, v]) => `<div class="tile"><div class="v">${v}</div><div class="k">${k}</div></div>`).join('');
+}
+const CELLH = 336;
+function drawCell(ht) {
+  const i = state.sel, cell = D.cells[i], [c, W] = fit($('cell'), CELLH);
+  const g = { l: G.l, r: G.r, w: W - G.l - G.r }, A = { t: 10, h: 206 }, B = { t: 10 + 206 + 22, h: 64 };
+  const zs = []; for (let t = 0; t < T; t++) { const v = D.z[i * T + t]; zs.push(v < 0 ? null : v / 100); }
+  const ymax = Math.max(1.5, Math.ceil(Math.max(0, ...zs.filter(v => v != null)) * 2) / 2);
+  const X = t => g.l + (t + .5) / T * g.w, Y = v => A.t + A.h - v / ymax * A.h, xs = g.l + TS / T * g.w;
+  c.fillStyle = css('--shade'); c.fillRect(xs, A.t, g.l + g.w - xs, A.h); c.fillRect(xs, B.t, g.l + g.w - xs, B.h);
+  c.font = '11px ' + FONT; c.textAlign = 'right'; c.textBaseline = 'middle';
+  for (let v = 0; v <= ymax + 1e-9; v += .5) { c.strokeStyle = v === 0 ? css('--axis') : css('--grid'); c.lineWidth = 1; line(c, g.l, Y(v), g.l + g.w, Y(v)); c.fillStyle = css('--ink2'); c.fillText(v.toFixed(1), g.l - 8, Y(v)); }
+  c.strokeStyle = css('--ink2'); c.lineWidth = 1.5; c.setLineDash([4, 3]); c.beginPath();
+  for (let t = 0; t < T; t++) { const v = cell.clim[D.quarter[t] - 1]; if (v == null) continue; t === 0 ? c.moveTo(X(t), Y(v)) : c.lineTo(X(t), Y(v)); }
+  c.stroke(); c.setLineDash([]);
+  c.strokeStyle = css('--s1'); c.lineWidth = 2; c.lineJoin = 'round'; c.beginPath(); let pen = false;
+  for (let t = 0; t < T; t++) { const v = zs[t]; if (v == null) { pen = false; continue; } pen ? c.lineTo(X(t), Y(v)) : c.moveTo(X(t), Y(v)); pen = true; }
+  c.stroke();
+  const bw = Math.max(1, g.w / T - 1.5); c.fillStyle = css('--s2');
+  for (let t = 0; t < T; t++) { const m = D.mhw[i * T + t]; if (m > 0) { const h = m / 92 * B.h; c.fillRect(X(t) - bw / 2, B.t + B.h - h, bw, h); } }
+  c.strokeStyle = css('--axis'); line(c, g.l, B.t + B.h, g.l + g.w, B.t + B.h);
+  c.fillStyle = css('--ink2'); c.fillText('92', g.l - 8, B.t + 4); c.fillText('0', g.l - 8, B.t + B.h);
+  yearAxis(c, g, B.t + B.h);
+  if (ht != null) {
+    c.strokeStyle = css('--ink'); c.globalAlpha = .35; line(c, X(ht), A.t, X(ht), B.t + B.h); c.globalAlpha = 1;
+    if (zs[ht] != null) { c.fillStyle = css('--s1'); c.strokeStyle = css('--surface'); c.lineWidth = 2; c.beginPath(); c.arc(X(ht), Y(zs[ht]), 4.5, 0, 7); c.fill(); c.stroke(); }
+  }
+}
+$('cell').addEventListener('pointermove', e => { const [x] = local($('cell'), e), t = Math.floor((x - G.l) / (G.w) * T); if (t < 0 || t >= T) { hideTip(); drawCell(null); return; } drawCell(t); showTip(e, quarterTip(state.sel, t)); });
+$('cell').addEventListener('pointerleave', () => { hideTip(); drawCell(null); });
+
+// ---- heat against loss
+const kept = i => { const c = D.cells[i], v = c[state.metric]; return c.base == null || c.base < .1 || v == null ? null : v / c.base; };
+const lit = i => state.region < 0 || D.cells[i].r === state.region;
+let SP = [], MP = [];
+function drawScatter() {
+  const [c, W] = fit($('scatter'), 420), g = { l: 46, r: 16, t: 14, b: 44 }, pw = W - g.l - g.r, ph = 420 - g.t - g.b;
+  const heats = D.cells.map((x, i) => xval(i)).filter(v => v != null), span = Math.max(...heats) - Math.min(...heats), step = [0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200].find(k => span / k <= 8), xmin = Math.floor(Math.min(...heats) / step) * step, xmax = Math.ceil(Math.max(...heats) / step) * step, X = h => g.l + (h - xmin) / (xmax - xmin) * pw, Y = r => g.t + ph - Math.min(r, 2) / 2 * ph;
+  c.font = '11px ' + FONT; c.textBaseline = 'middle'; c.textAlign = 'right';
+  [0, .5, 1, 1.5, 2].forEach(v => { c.strokeStyle = v === 0 ? css('--axis') : css('--grid'); c.lineWidth = 1; line(c, g.l, Y(v), g.l + pw, Y(v)); c.fillStyle = css('--ink2'); c.fillText(v === 2 ? '2.0+' : v.toFixed(1), g.l - 8, Y(v)); });
+  c.strokeStyle = css('--axis'); c.setLineDash([4, 3]); line(c, g.l, Y(1), g.l + pw, Y(1)); c.setLineDash([]);
+  c.textAlign = 'left'; c.textBaseline = 'bottom'; c.fillStyle = css('--ink2'); c.fillText('no change', g.l + 4, Y(1) - 3);
+  c.textAlign = 'center'; c.textBaseline = 'top';
+  for (let h = xmin; h <= xmax + 1e-9; h += step) { c.fillText(step < 1 ? h.toFixed(1) : Math.round(h), X(h), g.t + ph + 6); }
+  c.fillStyle = css('--ink2'); c.fillText(XV[state.xvar][0], g.l + pw / 2, g.t + ph + 24);
+  SP = [];
+  for (const pass of [false, true]) for (let i = 0; i < C; i++) {
+    const r = kept(i); if (r == null || xval(i) == null || lit(i) !== pass) continue;
+    const x = X(xval(i)), y = Y(r); SP.push({ i, x, y });
+    c.globalAlpha = pass ? .6 : .3; c.fillStyle = pass ? css('--s1') : css('--dim'); c.beginPath(); c.arc(x, y, 4, 0, 7); c.fill();
+  }
+  c.globalAlpha = 1; ring(c, SP.find(p => p.i === state.sel));
+}
+function ring(c, p) { if (!p) return; c.strokeStyle = css('--surface'); c.lineWidth = 5; c.beginPath(); c.arc(p.x, p.y, 7, 0, 7); c.stroke(); c.strokeStyle = css('--ink'); c.lineWidth = 2; c.beginPath(); c.arc(p.x, p.y, 7, 0, 7); c.stroke(); }
+function drawMap() {
+  const H = 600, [c] = fit($('map'), H), R = ramps(), lat1 = 48.9, lonW = -125.5, k = (H - 20) / (lat1 - 26.6);
+  const X = lon => 104 + (lon - lonW) * k * .79, Y = lat => 10 + (lat1 - lat) * k;
+  c.font = '11px ' + FONT; c.textBaseline = 'middle'; c.textAlign = 'right';
+  PLACES.forEach(([n, la, lo]) => { const x = X(lo) - 10, y = Y(la); c.strokeStyle = css('--axis'); c.lineWidth = 1; line(c, x - 8, y, x, y); c.fillStyle = css('--ink2'); c.fillText(n, x - 12, y); });
+  MP = [];
+  for (const pass of [false, true]) for (let i = 0; i < C; i++) {
+    const r = kept(i); if (r == null || lit(i) !== pass) continue;
+    const x = X(D.cells[i].lon), y = Y(D.cells[i].lat); MP.push({ i, x, y });
+    c.globalAlpha = pass ? 1 : .25; c.fillStyle = rgb(R.coolWarm(1 - Math.min(r, 2) / 2)); c.beginPath(); c.arc(x, y, 3, 0, 7); c.fill();
+  }
+  c.globalAlpha = 1; ring(c, MP.find(p => p.i === state.sel));
+  const lg = $('res-legend'), reg = state.region < 0 ? 'every region' : D.regions[state.region];
+  lg.innerHTML = `<span><span class="dot" style="background:var(--s1)"></span>Chart: ${reg}</span>` + (state.region < 0 ? '' : `<span><span class="dot" style="background:var(--dim)"></span>other regions</span>`) +
+    `<span>Map colour: lost all</span><canvas id="lgmap" width="140" height="12"></canvas><span>doubled. Grey is no change.</span>`;
+  const b = $('lgmap').getContext('2d'); for (let x = 0; x < 140; x++) { b.fillStyle = rgb(R.coolWarm(1 - x / 139)); b.fillRect(x, 0, 1, 12); }
+}
+function rankCorr(a, b) {
+  const rk = v => { const o = v.map((x, i) => [x, i]).sort((p, q) => p[0] - q[0]), r = Array(v.length); for (let i = 0; i < o.length;) { let j = i; while (j < o.length && o[j][0] === o[i][0]) j++; for (let k = i; k < j; k++) r[o[k][1]] = (i + j - 1) / 2; i = j; } return r; };
+  const x = rk(a), y = rk(b), n = x.length, mx = x.reduce((t, v) => t + v, 0) / n, my = y.reduce((t, v) => t + v, 0) / n;
+  let sxy = 0, sxx = 0, syy = 0; for (let i = 0; i < n; i++) { sxy += (x[i] - mx) * (y[i] - my); sxx += (x[i] - mx) ** 2; syy += (y[i] - my) ** 2; }
+  return sxy / Math.sqrt(sxx * syy);
+}
+function drawStat() {
+  const name = state.region < 0 ? 'All regions' : D.regions[state.region], idx = [];
+  for (let i = 0; i < C; i++) if (lit(i) && kept(i) != null && xval(i) != null) idx.push(i);
+  const ks = idx.map(kept), med = [...ks].sort((p, q) => p - q)[Math.floor(ks.length / 2)], r = idx.length >= 12 ? rankCorr(idx.map(xval), ks) : null;
+  const read = r == null ? 'Too few stretches to compare.' : `Rank correlation with ${XV[state.xvar][1]}: ${sg(r)}.` + (Math.abs(r) < .15 ? ' That is no relationship.' : r < 0 ? ' More heat went with less canopy kept.' : ' More heat went with more canopy kept, the opposite of what heat alone would predict.');
+  $('stat').textContent = `${name}, ${PERIOD[state.metric]}: across ${idx.length} stretches the median kept ${pct(med)} of its 2004–13 canopy. ${read} The next section says how far to trust numbers like this.`;
+}
+function pick(pts, cv, e) { const [x, y] = local(cv, e); let b = null, bd = 14; for (const p of pts) { const d = Math.hypot(p.x - x, p.y - y); if (d < bd) { bd = d; b = p; } } return b; }
+for (const [id, get] of [['scatter', () => SP], ['map', () => MP]]) {
+  $(id).addEventListener('pointermove', e => { const p = pick(get(), $(id), e); if (!p) { hideTip(); $(id).style.cursor = ''; return; } $(id).style.cursor = 'pointer'; const c = D.cells[p.i], r = kept(p.i); showTip(e, `<b>${pos(c)}</b> · ${D.regions[c.r]}<br>Canopy kept, ${PERIOD[state.metric]}: ${Math.round(r * 100)}%<br>${XV[state.xvar][0]}: ${xval(p.i)}<br><span style="color:var(--ink2)">Click to open above.</span>`); });
+  $(id).addEventListener('pointerleave', hideTip);
+  $(id).addEventListener('click', e => { const p = pick(get(), $(id), e); if (p) select(p.i); });
+}
+
+// ---- what explains it: rows of dots with intervals
+const HITS = {};
+function dots(id, rows, o) {
+  const rh = o.rh || 30, top = 8, bottom = top + rows.length * rh, [c, W] = fit($(id), bottom + 40), l = Math.min(250, W * .44), pw = W - l - 18;
+  const X = v => l + (Math.max(o.min, Math.min(o.max, v)) - o.min) / (o.max - o.min) * pw;
+  c.font = '11px ' + FONT; c.textAlign = 'center'; c.textBaseline = 'top';
+  for (let k = 0; k <= Math.round((o.max - o.min) / o.step); k++) {
+    const v = o.min + k * o.step, zero = Math.abs(v) < 1e-9;
+    c.strokeStyle = zero ? css('--axis') : css('--grid'); c.lineWidth = zero ? 1.5 : 1; line(c, X(v), top, X(v), bottom);
+    c.fillStyle = css('--ink2'); c.fillText(o.tick ? o.tick(v) : zero ? '0' : sg(v, 1), X(v), bottom + 6);
+  }
+  c.fillStyle = css('--ink2'); c.fillText(o.axis, l + pw / 2, bottom + 22);
+  HITS[id] = [];
+  rows.forEach((row, i) => {
+    const y0 = top + i * rh + rh / 2;
+    c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillStyle = css('--ink'); c.font = '12px ' + FONT; c.fillText(row.label, l - 12, y0, l - 16);
+    row.marks.forEach((m, k) => {
+      if (m.v == null) return;
+      const y = o.flat ? y0 : y0 + (k - (row.marks.length - 1) / 2) * 10, rad = m.big ? 6 : 4.5;
+      c.globalAlpha = m.fade ? .55 : 1; c.strokeStyle = css(m.color); c.lineWidth = 2; if (m.ci) line(c, X(m.ci[0]), y, X(m.ci[1]), y);
+      c.fillStyle = css(m.color); c.beginPath(); c.arc(X(m.v), y, rad, 0, 7); c.fill(); c.globalAlpha = 1;
+      c.strokeStyle = css('--surface'); c.lineWidth = 1.5; c.stroke();
+      HITS[id].push({ x: X(m.v), y, text: m.text || `<b>${row.label}</b><br>${m.name}: ${sg(m.v)}` + (m.ci ? `<br>${iv(m.ci)}` : '') });
+    });
+  });
+}
+function drawExplain() {
+  const R = D.res, here = x => x.event === state.ev && x.response === state.resp;
+  dots('heatfig', Object.entries(R.heat_names).map(([k, label]) => { const h = R.heat.find(x => here(x) && x.measure === k);
+    return { label, marks: [{ v: h.r, ci: h.ci, color: '--s1', name: 'All stretches' }, { v: h.r_within, ci: h.ci_within, color: '--s2', name: 'Within regions' }] }; }),
+    { min: -.8, max: .6, step: .2, rh: 34, axis: 'Rank correlation with the response' });
+  dots('skillfig', R.cv.filter(here).map(x => ({ label: x.set, marks: [{ v: x.r2_region, ci: x.r2_region_ci, color: '--s1', name: 'Skill against the region average' }] })),
+    { min: -1, max: .6, step: .2, axis: 'Skill on held-out coast (1 is perfect)' });
+  dots('placebofig', [['Neighbours under 8 km moved together', 'r_neighbour'], ['Pattern carried into the next 6 years', 'r_follow'], ['Pattern matched the 1998 one', 'r_prev']].map(([label, k]) => ({ label,
+    marks: R.placebo.filter(p => p[k] != null).sort((a, b) => a.real - b.real).map(p => ({ v: p[k], color: p.real ? '--s1' : '--dim', big: p.real, fade: !p.real, name: p.real ? '2014–16 heatwave' : `Quiet window ${p.start}–${p.start + 2}` })) })),
+    { min: -.4, max: .8, step: .2, flat: true, rh: 34, axis: 'Rank correlation within regions' });
+  const cross = R.cross[0], quiet = R.placebo.filter(p => !p.real), real = R.placebo.find(p => p.real), sd = quiet.map(p => p.sd_within);
+  const warm = R.heat.find(x => x.event === '1997-98' && x.response === 'resist' && x.measure === 'warm_q');
+  $('explain-read').textContent = `Reading: within a region, nothing here predicts which stretches lost more in 2014–16. Heat relative to normal never tracks loss. Absolute temperature does in 1997–98 (${sg(warm.r)}, ${iv(warm.ci)}), the contrast Cavanaugh et al. 2019 reported with finer temperature data. ` +
+    `The spread between stretches in 2014–16 (${real.sd_within.toFixed(2)} log units) is inside the range for quiet windows (${Math.min(...sd).toFixed(2)} to ${Math.max(...sd).toFixed(2)}), and the stretches hit in 1998 were not the ones hit in 2014–16 (${sg(cross.r_within)}, ${iv(cross.ci_within)}). ` +
+    `"History" scores well for the years after 1997–98, but stretches that were unusually full drift back down in quiet windows too, so most of that is not a response to the event. ${pct(D.res.scale.within_blocks)} of the variation sits inside 1° blocks, below what 25 km temperature data can see.`;
+}
+for (const id of ['heatfig', 'skillfig', 'placebofig', 'effects-fig', 'urch-back', 'mpa-fig']) {
+  $(id).addEventListener('pointermove', e => { const [x, y] = local($(id), e); let b = null, bd = 16; for (const h of HITS[id] || []) { const d = Math.hypot(h.x - x, h.y - y); if (d < bd) { bd = d; b = h; } } b ? showTip(e, b.text) : hideTip(); });
+  $(id).addEventListener('pointerleave', hideTip);
+}
+
+// ---- the prolonged low state
+const LOW0 = 1988;
+function lowGeom(W) { const g = { l: 46, r: 58, t: 24, b: 26, h: 320 }, L = D.res.low_state, last = L.years[L.years.length - 1]; g.pw = W - g.l - g.r; g.ph = g.h - g.t - g.b; g.X = y => g.l + (y - LOW0) / (last - LOW0) * g.pw; g.Y = v => g.t + g.ph - v * g.ph; return g; }
+function drawLow(hy) {
+  const L = D.res.low_state, [c, W] = fit($('low'), 320), g = lowGeom(W), last = L.years[L.years.length - 1];
+  c.font = '11px ' + FONT;
+  for (const [a, b, label] of [[1997, 1998, '1997–98 El Niño'], [2014, 2016, '2014–16 heatwave']]) {
+    c.fillStyle = css('--shade'); c.fillRect(g.X(a - .5), g.t, g.X(b + .5) - g.X(a - .5), g.ph);
+    c.fillStyle = css('--ink2'); c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillText(label, g.X((a + b) / 2), g.t - 5);
+  }
+  c.textAlign = 'right'; c.textBaseline = 'middle';
+  for (let v = 0; v <= 1.001; v += .2) { c.strokeStyle = v === 0 ? css('--axis') : css('--grid'); c.lineWidth = 1; line(c, g.l, g.Y(v), g.l + g.pw, g.Y(v)); c.fillStyle = css('--ink2'); c.fillText(pct(v), g.l - 8, g.Y(v)); }
+  c.textAlign = 'center'; c.textBaseline = 'top';
+  for (let y = 1990; y <= last; y += 5) { c.strokeStyle = css('--axis'); line(c, g.X(y), g.t + g.ph, g.X(y), g.t + g.ph + 4); c.fillStyle = css('--ink2'); c.fillText(y, g.X(y), g.t + g.ph + 7); }
+  const path = (name, color, width) => { const v = L.regions[name]; c.strokeStyle = css(color); c.lineWidth = width; c.lineJoin = 'round'; c.beginPath(); let pen = false;
+    L.years.forEach((y, i) => { if (y < LOW0 || v[i] == null) { pen = false; return; } pen ? c.lineTo(g.X(y), g.Y(v[i])) : c.moveTo(g.X(y), g.Y(v[i])); pen = true; }); c.stroke(); };
+  Object.keys(L.regions).filter(n => n !== state.lowRegion).forEach(n => path(n, '--dim', 1.25));
+  path(state.lowRegion, '--s1', 2.5);
+  const sel = L.regions[state.lowRegion], end = sel[sel.length - 1];
+  c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillStyle = css('--ink'); c.font = '600 12px ' + FONT; c.fillText(pct(end), g.X(last) + 8, g.Y(end));
+  if (hy != null) { const i = L.years.indexOf(hy); c.strokeStyle = css('--ink'); c.globalAlpha = .35; c.lineWidth = 1; line(c, g.X(hy), g.t, g.X(hy), g.t + g.ph); c.globalAlpha = 1;
+    if (sel[i] != null) { c.fillStyle = css('--s1'); c.strokeStyle = css('--surface'); c.lineWidth = 2; c.beginPath(); c.arc(g.X(hy), g.Y(sel[i]), 4.5, 0, 7); c.fill(); c.stroke(); } }
+  $('low-legend').innerHTML = `<span><span class="sw" style="background:var(--s1)"></span>${state.lowRegion}</span><span><span class="sw" style="background:var(--dim)"></span>${state.lowRegion === 'All regions' ? 'each of the five regions' : 'the other regions and the coast as a whole'}</span>`;
+  const all = L.regions['All regions'], at = y => all[L.years.indexOf(y)];
+  $('low-read').textContent = `Reading: coast-wide, ${pct(at(2013))} of stretches were stuck low in 2013, ${pct(at(2016))} in 2016, ${pct(at(2020))} in 2020 and ${pct(at(last))} in ${last}. After the 1997–98 El Niño the share fell from ${pct(at(1998))} to ${pct(at(2002))} in four years. This time it is still rising ten years on, so the question that matters may be why stretches stay low, not which ones were hit.`;
+}
+$('low').addEventListener('pointermove', e => { const L = D.res.low_state, [x] = local($('low'), e), g = lowGeom($('low').clientWidth), last = L.years[L.years.length - 1], y = Math.round(LOW0 + (x - g.l) / g.pw * (last - LOW0));
+  if (y < LOW0 || y > last) { hideTip(); drawLow(null); return; } drawLow(y); const i = L.years.indexOf(y);
+  showTip(e, `<b>${y}</b>, stuck low for 3 years<br>` + Object.entries(L.regions).map(([n, v]) => `${n === state.lowRegion ? '<b>' : ''}${n}: ${v[i] == null ? 'not enough data' : pct(v[i])}${n === state.lowRegion ? '</b>' : ''}`).join('<br>')); });
+$('low').addEventListener('pointerleave', () => { hideTip(); drawLow(null); });
+
+// ---- going low and coming back
+const LW = D.low, SPLIT_I = LW.years.indexOf(LW.split), U = D.urch;
+function movesGeom(W) { const g = { l: 46, r: 16, ph: 130, tops: [26, 206] }; g.pw = W - g.l - g.r; g.bw = g.pw / LW.years.length; g.X = i => g.l + (i + .5) * g.bw; return g; }
+function drawMoves(hi) {
+  const R = LW.rates[state.moveRegion], exp = LW.back.expected_by_year[state.moveRegion], [c, W] = fit($('moves-fig'), 372), g = movesGeom(W), n = LW.years.length, xs = g.l + SPLIT_I * g.bw;
+  [['went_low', 'Went low: share of up stretches that dropped under 10% of a good year'], ['came_back', 'Came back: share of low stretches that returned to 25%']].forEach(([key, title], k) => {
+    const top = g.tops[k], Y = v => top + g.ph - v * g.ph;
+    c.fillStyle = css('--shade'); c.fillRect(xs, top, g.l + g.pw - xs, g.ph);
+    c.textAlign = 'left'; c.textBaseline = 'bottom'; c.fillStyle = css('--ink'); c.font = '12px ' + FONT; c.fillText(title, g.l, top - 8, g.pw);
+    c.font = '11px ' + FONT; c.textAlign = 'right'; c.textBaseline = 'middle';
+    for (const v of [0, .25, .5, .75, 1]) { c.strokeStyle = v === 0 ? css('--axis') : css('--grid'); c.lineWidth = 1; line(c, g.l, Y(v), g.l + g.pw, Y(v)); c.fillStyle = css('--ink2'); c.fillText(pct(v), g.l - 8, Y(v)); }
+    c.fillStyle = css('--s1'); const w = Math.max(2, g.bw - 2), rad = Math.min(3, w / 2);
+    R[key].forEach((v, i) => { if (v == null) return; c.beginPath(); c.roundRect(g.X(i) - w / 2, Y(v), w, Math.max(1, v * g.ph), [rad, rad, 0, 0]); c.fill(); });
+    c.strokeStyle = css('--ink'); c.lineWidth = 1.5; c.setLineDash([5, 3]);
+    if (R.eras.before[key] != null) line(c, g.l, Y(R.eras.before[key]), xs, Y(R.eras.before[key]));
+    if (R.eras.after[key] != null) line(c, xs, Y(R.eras.after[key]), g.l + g.pw, Y(R.eras.after[key]));
+    c.setLineDash([]);
+    if (key === 'came_back') exp.forEach((v, i) => { if (v == null) return; c.fillStyle = css('--s2'); c.strokeStyle = css('--surface'); c.lineWidth = 2; c.beginPath(); c.arc(g.X(i), Y(v), 4.5, 0, 7); c.fill(); c.stroke(); });
+    if (hi != null) { c.strokeStyle = css('--ink'); c.globalAlpha = .35; c.lineWidth = 1; line(c, g.X(hi), top, g.X(hi), top + g.ph); c.globalAlpha = 1; }
+  });
+  c.textAlign = 'center'; c.textBaseline = 'top'; c.fillStyle = css('--ink2');
+  LW.years.forEach((y, i) => { if (y % 5 === 0) c.fillText(y, g.X(i), g.tops[1] + g.ph + 7); });
+}
+function drawMoveTiles() {
+  const reg = state.moveRegion, e = LW.rates[reg].eras, sb = LW.spells_by_region.find(x => x.region === reg && x.began === 'before'), sa = LW.spells_by_region.find(x => x.region === reg && x.began === 'after'), now = LW.now.find(x => x.region === reg);
+  const arrow = (a, b) => `${a == null ? '—' : pct(a)} → ${b == null ? '—' : pct(b)}`;
+  $('move-tiles').innerHTML = [[arrow(e.before.went_low, e.after.went_low), 'Went low each year, before 2014 → since'], [arrow(e.before.came_back, e.after.came_back), 'Came back each year, before 2014 → since'],
+    [arrow(sb.still_low[5], sa.still_low[5]), 'Spells still low after 5 years'], [`${now.low_4_plus} of ${now.known}`, `Stretches low for 4+ years in ${LW.last}`]].map(([v, k]) => `<div class="tile"><div class="v">${v}</div><div class="k">${k}</div></div>`).join('');
+}
+$('moves-fig').addEventListener('pointermove', e => { const [x] = local($('moves-fig'), e), g = movesGeom($('moves-fig').clientWidth), i = Math.floor((x - g.l) / g.bw);
+  if (i < 0 || i >= LW.years.length) { hideTip(); drawMoves(null); return; } drawMoves(i);
+  const R = LW.rates[state.moveRegion], ex = LW.back.expected_by_year[state.moveRegion][i], f = v => v == null ? 'too few to say' : pct(v);
+  showTip(e, `<b>${LW.years[i]}</b> · ${state.moveRegion}<br>Went low: ${f(R.went_low[i])} of up stretches<br>Came back: ${f(R.came_back[i])} of low stretches` + (ex == null ? '' : `<br>The old rule expected ${pct(ex)} to come back`)); });
+$('moves-fig').addEventListener('pointerleave', () => { hideTip(); drawMoves(null); });
+
+const SPELL_K = 10;
+function spellGeom(W) { const g = { l: 46, r: W < 620 ? 50 : 170, t: 12, b: 42, h: 300 }; g.pw = W - g.l - g.r; g.ph = g.h - g.t - g.b; g.X = k => g.l + k / SPELL_K * g.pw; g.Y = v => g.t + g.ph - v * g.ph; return g; }
+function drawSpells(hk) {
+  const [c, W] = fit($('spell-fig'), 300), g = spellGeom(W);
+  c.font = '11px ' + FONT; c.textAlign = 'right'; c.textBaseline = 'middle';
+  for (const v of [0, .25, .5, .75, 1]) { c.strokeStyle = v === 0 ? css('--axis') : css('--grid'); c.lineWidth = 1; line(c, g.l, g.Y(v), g.l + g.pw, g.Y(v)); c.fillStyle = css('--ink2'); c.fillText(pct(v), g.l - 8, g.Y(v)); }
+  c.textAlign = 'center'; c.textBaseline = 'top'; c.fillStyle = css('--ink2');
+  for (let k = 0; k <= SPELL_K; k++) c.fillText(k, g.X(k), g.t + g.ph + 7);
+  c.fillText('Years since the stretch went low', g.l + g.pw / 2, g.t + g.ph + 24);
+  [...LW.spells].sort((a, b) => a.after_split - b.after_split).forEach(s => {
+    const col = !s.after_split ? '--dim' : s.began.startsWith('2014') ? '--s1' : '--s2', v = s.still_low.slice(0, SPELL_K + 1);
+    c.strokeStyle = css(col); c.lineWidth = s.after_split ? 2.5 : 1.5; c.lineJoin = 'round'; c.beginPath(); v.forEach((y, k) => k ? c.lineTo(g.X(k), g.Y(y)) : c.moveTo(g.X(k), g.Y(y))); c.stroke();
+    if (s.after_split) { c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillStyle = css('--ink'); c.font = '600 12px ' + FONT; c.fillText((W < 620 ? '' : s.began + ': ') + pct(v[v.length - 1]), g.X(v.length - 1) + 8, g.Y(v[v.length - 1])); c.font = '11px ' + FONT; }
+  });
+  if (hk != null) { c.strokeStyle = css('--ink'); c.globalAlpha = .35; c.lineWidth = 1; line(c, g.X(hk), g.t, g.X(hk), g.t + g.ph); c.globalAlpha = 1; }
+}
+$('spell-fig').addEventListener('pointermove', e => { const [x] = local($('spell-fig'), e), g = spellGeom($('spell-fig').clientWidth), k = Math.round((x - g.l) / g.pw * SPELL_K);
+  if (k < 0 || k > SPELL_K) { hideTip(); drawSpells(null); return; } drawSpells(k);
+  showTip(e, `<b>Still low after ${k} year${k === 1 ? '' : 's'}</b><br>` + LW.spells.map(s => `Began ${s.began}: ${s.still_low[k] == null ? 'too few left to say' : pct(s.still_low[k])} (${s.n} spells)`).join('<br>')); });
+$('spell-fig').addEventListener('pointerleave', () => { hideTip(); drawSpells(null); });
+
+// ---- why they do not come back
+function drawWhatIf() {
+  const rows = LW.back.what_if, rh = 34, top = 34, bottom = top + rows.length * rh, [c, W] = fit($('whatif-fig'), bottom + 40), l = Math.min(290, W * .46), pw = W - l - 56, max = .5, X = v => l + v / max * pw;
+  c.font = '11px ' + FONT; c.textAlign = 'center'; c.textBaseline = 'top';
+  for (let v = 0; v <= max + 1e-9; v += .1) { c.strokeStyle = v === 0 ? css('--axis') : css('--grid'); c.lineWidth = 1; line(c, X(v), top, X(v), bottom); c.fillStyle = css('--ink2'); c.fillText(pct(v), X(v), bottom + 6); }
+  c.fillStyle = css('--ink2'); c.fillText('Expected share of low stretches coming back each year, 2014 on', l + pw / 2, bottom + 22);
+  HITS['whatif-fig'] = [];
+  rows.forEach((r, i) => { const y = top + i * rh + rh / 2;
+    c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillStyle = css('--ink'); c.font = '12px ' + FONT; c.fillText(r.change, l - 12, y, l - 16);
+    c.fillStyle = css('--s1'); c.beginPath(); c.roundRect(X(0), y - 8, X(r.rate) - X(0), 16, [0, 4, 4, 0]); c.fill();
+    c.textAlign = 'left'; c.fillStyle = css('--ink'); c.font = '600 12px ' + FONT; c.fillText(pct(r.rate), X(r.rate) + 6, y);
+    HITS['whatif-fig'].push({ y, text: `<b>${r.change}</b><br>The old rule expects ${(r.rate * 100).toFixed(1)}% of low stretches to come back each year` }); });
+  for (const [v, label, dash] of [[LW.back.rate_after, 'What happened', []], [LW.back.rate_before, 'Before 2014', [5, 3]]]) {
+    c.strokeStyle = css('--ink'); c.lineWidth = 1.5; c.setLineDash(dash); line(c, X(v), top - 6, X(v), bottom); c.setLineDash([]);
+    c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillStyle = css('--ink'); c.font = '600 12px ' + FONT; c.fillText(`${label}: ${pct(v)}`, X(v), top - 10); }
+}
+$('whatif-fig').addEventListener('pointermove', e => { const [, y] = local($('whatif-fig'), e), h = (HITS['whatif-fig'] || []).find(h => Math.abs(h.y - y) < 15); h ? showTip(e, h.text) : hideTip(); });
+$('whatif-fig').addEventListener('pointerleave', hideTip);
+
+function durGeom(W) { const g = { l: 46, r: 16, t: 12, b: 44, h: 260, max: .5 }; g.pw = W - g.l - g.r; g.ph = g.h - g.t - g.b; g.X = k => g.l + (k - .5) / 6 * g.pw; g.Y = v => g.t + g.ph - v / g.max * g.ph; return g; }
+function durSeries() { const b = LW.by_years_low.find(x => x.era === 'before'), a = LW.back.expected_by_years_low;
+  return [['Before 2014, what happened', '--ink2', b.came_back, b.n], ['2014 on, what the old rule expects', '--s2', a.expected, a.n], ['2014 on, what happened', '--s1', a.observed, a.n]]; }
+function drawDur(hk) {
+  const [c, W] = fit($('dur-fig'), 260), g = durGeom(W);
+  c.font = '11px ' + FONT; c.textAlign = 'right'; c.textBaseline = 'middle';
+  for (let v = 0; v <= g.max + 1e-9; v += .1) { c.strokeStyle = v === 0 ? css('--axis') : css('--grid'); c.lineWidth = 1; line(c, g.l, g.Y(v), g.l + g.pw, g.Y(v)); c.fillStyle = css('--ink2'); c.fillText(pct(v), g.l - 8, g.Y(v)); }
+  c.textAlign = 'center'; c.textBaseline = 'top'; c.fillStyle = css('--ink2');
+  for (let k = 1; k <= 6; k++) c.fillText(k === 6 ? '6+' : k, g.X(k), g.t + g.ph + 7);
+  c.fillText('Years already low', g.l + g.pw / 2, g.t + g.ph + 24);
+  if (hk != null) { c.strokeStyle = css('--ink'); c.globalAlpha = .35; c.lineWidth = 1; line(c, g.X(hk), g.t, g.X(hk), g.t + g.ph); c.globalAlpha = 1; }
+  for (const [, col, vals] of durSeries()) {
+    c.strokeStyle = css(col); c.lineWidth = 2; c.lineJoin = 'round'; c.beginPath(); vals.forEach((v, i) => i ? c.lineTo(g.X(i + 1), g.Y(v)) : c.moveTo(g.X(i + 1), g.Y(v))); c.stroke();
+    vals.forEach((v, i) => { c.fillStyle = css(col); c.strokeStyle = css('--surface'); c.lineWidth = 2; c.beginPath(); c.arc(g.X(i + 1), g.Y(v), 4.5, 0, 7); c.fill(); c.stroke(); });
+  }
+}
+$('dur-fig').addEventListener('pointermove', e => { const [x] = local($('dur-fig'), e), g = durGeom($('dur-fig').clientWidth), k = Math.floor((x - g.l) / g.pw * 6) + 1;
+  if (k < 1 || k > 6) { hideTip(); drawDur(null); return; } drawDur(k);
+  showTip(e, `<b>Low for ${k === 6 ? '6 or more' : k} year${k === 1 ? '' : 's'}</b><br>` + durSeries().map(([n, , v, cnt]) => `${n}: ${pct(v[k - 1])} (${cnt[k - 1].toLocaleString('en-US')} stretch-years)`).join('<br>')); });
+$('dur-fig').addEventListener('pointerleave', () => { hideTip(); drawDur(null); });
+
+let STUCK = [];
+function drawStuck() {
+  const H = 600, [c] = fit($('stuck-map'), H), R = ramps(), lat1 = 48.9, lonW = -125.5, k = (H - 20) / (lat1 - 26.6), X = lon => 104 + (lon - lonW) * k * .79, Y = lat => 10 + (lat1 - lat) * k;
+  c.font = '11px ' + FONT; c.textBaseline = 'middle'; c.textAlign = 'right';
+  PLACES.forEach(([n, la, lo]) => { const x = X(lo) - 10, y = Y(la); c.strokeStyle = css('--axis'); c.lineWidth = 1; line(c, x - 8, y, x, y); c.fillStyle = css('--ink2'); c.fillText(n, x - 12, y); });
+  STUCK = [];
+  for (const pass of [0, 1]) D.cells.forEach((cell, i) => { const yrs = cell.stuck; if (yrs < 0 || (yrs > 0) !== !!pass) return;
+    const x = X(cell.lon), y = Y(cell.lat); STUCK.push({ i, x, y });
+    c.fillStyle = yrs ? rgb(R.orange(.25 + .75 * Math.min(yrs, 10) / 10)) : css('--dim'); c.globalAlpha = yrs ? 1 : .7; c.beginPath(); c.arc(x, y, yrs ? 3.5 : 2.5, 0, 7); c.fill(); });
+  c.globalAlpha = 1; ring(c, STUCK.find(p => p.i === state.sel));
+  $('stuck-title').textContent = `Where things stand in ${LW.last}`;
+  $('stuck-legend').innerHTML = `<span><span class="dot" style="background:var(--dim)"></span>Up</span><span>Low for 1 year</span><canvas id="lgstuck" width="120" height="12"></canvas><span>10 years or more</span>`;
+  const b = $('lgstuck').getContext('2d'); for (let x = 0; x < 120; x++) { b.fillStyle = rgb(R.orange(.25 + .75 * x / 119)); b.fillRect(x, 0, 1, 12); }
+}
+$('stuck-map').addEventListener('pointermove', e => { const p = pick(STUCK, $('stuck-map'), e); if (!p) { hideTip(); $('stuck-map').style.cursor = ''; return; } $('stuck-map').style.cursor = 'pointer'; const cell = D.cells[p.i];
+  showTip(e, `<b>${pos(cell)}</b> · ${D.regions[cell.r]}<br>${cell.stuck ? `Low for ${cell.stuck} year${cell.stuck === 1 ? '' : 's'} as of ${LW.last}` : `Up in ${LW.last}`}` +
+    (cell.urch == null ? '' : `<br>Urchins, 2022 on: ${cell.urch.toFixed(cell.urch < 1 ? 2 : 1)} per m²`) + (cell.nt >= .05 ? `<br>${pct(cell.nt)} of its kelp is inside a no-take reserve` : '') + `<br><span style="color:var(--ink2)">Click to open it in "Selected stretch" above.</span>`); });
+$('stuck-map').addEventListener('pointerleave', hideTip);
+$('stuck-map').addEventListener('click', e => { const p = pick(STUCK, $('stuck-map'), e); if (p) select(p.i); });
+
+function drawWhy() {
+  const B = LW.back, p1 = B['period_' + LW.split], p2 = B.period_2019, ey = B.expected_by_years_low, long = ey.years_low.map((k, i) => k >= 4 ? i : -1).filter(i => i >= 0), now = LW.now[0];
+  const rng = (a) => `${pct(Math.min(...long.map(i => a[i])))} to ${pct(Math.max(...long.map(i => a[i])))}`, all = B.transfer.find(x => x.set === 'Everything'), era = B.effects.find(x => x.condition.startsWith('Year is'));
+  const lowExp = LW.checks.filter(x => x.low.after === LW.checks[0].low.after).map(x => x.low.expected);   // same definition, different training years
+  drawWhatIf(); drawDur(null); drawStuck();
+  dots('effects-fig', B.effects.map(x => ({ label: x.condition, marks: [{ v: Math.log2(x.odds), ci: x.ci.map(Math.log2), color: '--s1',
+    text: `<b>${x.condition}</b><br>Odds of coming back ×${x.odds.toFixed(2)}<br>95% interval ×${x.ci[0].toFixed(2)} to ×${x.ci[1].toFixed(2)}` }] })), { min: -2, max: 1, step: 1, axis: 'Odds of coming back (×1 is no difference)', tick: v => '×' + 2 ** v });
+  $('why-read').textContent = `Reading: the old rule held through 2018 (it expected ${pct(p1.expected)} of low stretches to come back each year, and ${pct(p1.observed)} did). From 2019 it expects ${pct(p2.expected)} and ${pct(p2.observed)} did. ` +
+    `The gap is in stretches that have been low for four years or more: the old rule gives them ${rng(ey.expected)} a year and they managed ${rng(ey.observed)}. ${now.low_4_plus} of ${now.known} stretches are in that group as of ${LW.last}. ` +
+    `Warm water and time spent low account for roughly half of the fall in the return rate (${pct(B.rate_before)} before 2014, ${pct(all.expected)} expected, ${pct(B.rate_after)} observed). With everything in our table allowed for, the odds of coming back are still ×${era.odds.toFixed(2)} what they were (95% interval ×${era.ci[0].toFixed(2)} to ×${era.ci[1].toFixed(2)}), so the rest is something we do not measure. ` +
+    `In Northern California the cause is documented: urchins, after the sea stars that eat them died off. The next section tests whether that holds elsewhere. Going low is different: ${pct(LW.low.rate_after)} a year since 2014 against ${pct(Math.min(...lowExp))} to ${pct(Math.max(...lowExp))} expected, depending on which years the rule is fitted on, so temperature can account for it.`;
+  const share = LW.checks.map(x => x.back.after / x.back.expected);
+  $('check-range').innerHTML = `Five other ways of drawing these lines, or of fitting the old rule, give the same picture: since 2014 the return rate is <b>${pct(Math.min(...share))} to ${pct(Math.max(...share))}</b> of what the old rule expects.`;
+  $('moves-note').textContent = LW.last < D.year[D.year.length - 1] ? `${LW.last + 1} is left out because its last quarter is not in yet.` : '';
+}
+
+// ---- urchins
+const per = v => v.toFixed(v < 1 ? 2 : 1), pct1 = v => (v * 100).toFixed(v < .1 ? 1 : 0) + '%';
+function urchGeom(W) {
+  const names = Object.keys(U.yearly), n = names.length, stack = W < 620, l = 40, r = 20, t = 28, b = 24, gap = 22, all = names.flatMap(k => U.yearly[k]);
+  const y0 = Math.min(...all.map(x => x.year)), y1 = Math.max(...all.map(x => x.year)), top = Math.max(...all.map(x => x.q75)), step = top > 25 ? 10 : 5, max = Math.ceil(top / step) * step;
+  const pw = stack ? W - l - r : (W - l - r - gap * (n - 1)) / n, ph = stack ? 120 : 190;
+  const panels = names.map((name, k) => { const x = stack ? l : l + k * (pw + gap), y = stack ? t + k * (ph + t + b) : t;
+    return { name, rows: U.yearly[name], x, y, X: yr => x + (yr - y0) / (y1 - y0) * pw, Y: v => y + ph - Math.min(v, max) / max * ph }; });
+  return { panels, stack, pw, ph, max, step, y0, y1, H: stack ? n * (ph + t + b) : ph + t + b + 4 };
+}
+function drawUrchYears(h) {
+  const cv = $('urch-years'), g = urchGeom(cv.parentElement.clientWidth), [c] = fit(cv, g.H);
+  g.panels.forEach((p, k) => {
+    c.font = '11px ' + FONT; c.textAlign = 'right'; c.textBaseline = 'middle';
+    for (let v = 0; v <= g.max; v += g.step) { c.strokeStyle = v === 0 ? css('--axis') : css('--grid'); c.lineWidth = 1; line(c, p.x, p.Y(v), p.x + g.pw, p.Y(v)); if (k === 0 || g.stack) { c.fillStyle = css('--ink2'); c.fillText(v, p.x - 8, p.Y(v)); } }
+    c.textAlign = 'center'; c.textBaseline = 'top'; c.fillStyle = css('--ink2');
+    for (let yr = 2005; yr <= g.y1; yr += g.pw < 260 ? 10 : 5) if (yr >= g.y0) c.fillText(yr, p.X(yr), p.y + g.ph + 6);
+    c.strokeStyle = css('--axis'); c.lineWidth = 1; c.setLineDash([4, 3]); line(c, p.X(2014), p.y, p.X(2014), p.y + g.ph); c.setLineDash([]);
+    c.textAlign = 'left'; c.textBaseline = 'bottom'; c.fillStyle = css('--ink'); c.font = '600 12px ' + FONT; c.fillText(p.name, p.x, p.y - 8);
+    c.fillStyle = css('--s1'); c.globalAlpha = .18; c.beginPath(); p.rows.forEach((r, i) => i ? c.lineTo(p.X(r.year), p.Y(r.q75)) : c.moveTo(p.X(r.year), p.Y(r.q75)));
+    [...p.rows].reverse().forEach(r => c.lineTo(p.X(r.year), p.Y(r.q25))); c.closePath(); c.fill(); c.globalAlpha = 1;
+    c.strokeStyle = css('--s1'); c.lineWidth = 2; c.lineJoin = 'round'; c.beginPath(); p.rows.forEach((r, i) => i ? c.lineTo(p.X(r.year), p.Y(r.median)) : c.moveTo(p.X(r.year), p.Y(r.median))); c.stroke();
+    if (h && h.k === k) { const r = p.rows[h.i]; c.strokeStyle = css('--ink'); c.globalAlpha = .35; c.lineWidth = 1; line(c, p.X(r.year), p.y, p.X(r.year), p.y + g.ph); c.globalAlpha = 1;
+      c.fillStyle = css('--s1'); c.strokeStyle = css('--surface'); c.lineWidth = 2; c.beginPath(); c.arc(p.X(r.year), p.Y(r.median), 4.5, 0, 7); c.fill(); c.stroke(); }
+  });
+}
+$('urch-years').addEventListener('pointermove', e => { const cv = $('urch-years'), [x, y] = local(cv, e), g = urchGeom(cv.clientWidth);
+  const k = g.panels.findIndex(p => x >= p.x - 8 && x <= p.x + g.pw + 8 && y >= p.y - 8 && y <= p.y + g.ph + 20);
+  if (k < 0) { hideTip(); drawUrchYears(null); return; }
+  const p = g.panels[k], i = p.rows.reduce((b, r, i) => Math.abs(p.X(r.year) - x) < Math.abs(p.X(p.rows[b].year) - x) ? i : b, 0), r = p.rows[i];
+  drawUrchYears({ k, i });
+  showTip(e, `<b>${p.name}, ${r.year}</b><br>Middle stretch: ${per(r.median)} urchins per m²<br>Middle half: ${per(r.q25)} to ${per(r.q75)}<br>${r.n} stretches surveyed, ${pct(r.low)} of them low`); });
+$('urch-years').addEventListener('pointerleave', () => { hideTip(); drawUrchYears(null); });
+
+const EV = [['long', '--s2', 'Spells that lasted 4 years or more'], ['short', '--s1', 'Shorter spells']];
+function eventGeom(W) { const g = { l: 40, r: 16, t: 14, b: 44, h: 260 }, rows = U.event.rows; g.n = rows.length; g.first = rows[0].rel;
+  g.max = Math.ceil(Math.max(...rows.flatMap(r => [r.long.median, r.short.median]).filter(v => v != null)) / 5) * 5;
+  g.pw = W - g.l - g.r; g.ph = g.h - g.t - g.b; g.X = k => g.l + (k - g.first + .5) / g.n * g.pw; g.Y = v => g.t + g.ph - v / g.max * g.ph; return g; }
+function drawEvent(hk) {
+  const [c, W] = fit($('urch-event'), 260), g = eventGeom(W), rows = U.event.rows;
+  c.fillStyle = css('--shade'); c.fillRect(g.X(-.5), g.t, g.l + g.pw - g.X(-.5), g.ph);
+  c.font = '11px ' + FONT; c.textAlign = 'right'; c.textBaseline = 'middle';
+  for (let v = 0; v <= g.max; v += 5) { c.strokeStyle = v === 0 ? css('--axis') : css('--grid'); c.lineWidth = 1; line(c, g.l, g.Y(v), g.l + g.pw, g.Y(v)); c.fillStyle = css('--ink2'); c.fillText(v, g.l - 8, g.Y(v)); }
+  c.textAlign = 'center'; c.textBaseline = 'top'; c.fillStyle = css('--ink2');
+  rows.forEach(r => c.fillText(r.rel > 0 ? '+' + r.rel : r.rel < 0 ? '−' + -r.rel : '0', g.X(r.rel), g.t + g.ph + 7));
+  c.fillText('Years from the year the stretch went low', g.l + g.pw / 2, g.t + g.ph + 24);
+  if (hk != null) { c.strokeStyle = css('--ink'); c.globalAlpha = .35; c.lineWidth = 1; line(c, g.X(hk), g.t, g.X(hk), g.t + g.ph); c.globalAlpha = 1; }
+  for (const [key, col] of [...EV].reverse()) { const pts = rows.filter(r => r[key].median != null);
+    c.strokeStyle = css(col); c.lineWidth = 2; c.lineJoin = 'round'; c.beginPath(); pts.forEach((r, i) => i ? c.lineTo(g.X(r.rel), g.Y(r[key].median)) : c.moveTo(g.X(r.rel), g.Y(r[key].median))); c.stroke();
+    pts.forEach(r => { c.fillStyle = css(col); c.strokeStyle = css('--surface'); c.lineWidth = 2; c.beginPath(); c.arc(g.X(r.rel), g.Y(r[key].median), 4.5, 0, 7); c.fill(); c.stroke(); }); }
+}
+$('urch-event').addEventListener('pointermove', e => { const [x] = local($('urch-event'), e), g = eventGeom($('urch-event').clientWidth), i = Math.floor((x - g.l) / g.pw * g.n), r = U.event.rows[i];
+  if (!r) { hideTip(); drawEvent(null); return; } drawEvent(r.rel);
+  showTip(e, `<b>${r.rel < 0 ? `${-r.rel} year${r.rel === -1 ? '' : 's'} before going low` : r.rel === 0 ? 'The year it went low' : `${r.rel} year${r.rel === 1 ? '' : 's'} into the low spell`}</b><br>` +
+    EV.map(([k, , n]) => `${n}: ${r[k].median == null ? 'too few surveys' : `${per(r[k].median)} per m² (${r[k].n} surveys)`}`).join('<br>')); });
+$('urch-event').addEventListener('pointerleave', () => { hideTip(); drawEvent(null); });
+
+function drawUrchins() {
+  const B = U.back, [dense, sparse] = B.split5, M = U.mpa, Z = U.zones, zone = n => Z.find(z => z.zone === n), bs = U.before_spell, cc = bs.regions.find(x => x.region === 'Central California');
+  const cal = M.rates.filter(r => r.region === 'California'), rate = (move, era, grp) => cal.find(r => r.move === move && r.era === era)[grp].rate;
+  $('urch-note').textContent = `${U.sites} dive sites lie within ${U.match_km} km of one of our stretches, covering ${U.stretches} stretches from ${U.first} to ${U.last}: ` +
+    U.cover.filter(x => x.with > 1).map(x => `${x.with} of ${x.of} in ${x.region}`).join(', ') + ', and none in Baja California.';
+  $('urch-tiles').innerHTML = [[pct(dense.observed), `of low stretches came back with 5 or more urchins per m² (${dense.events} of ${dense.n})`], [pct(sparse.observed), `came back with fewer (${sparse.events} of ${sparse.n})`],
+    [pct(B.surveyed_after.expected), 'is what the old rule expected for both'], [pct(B.missing.share), 'of missing recoveries on surveyed stretches are where urchins are dense'],
+    [U.agree.rho.toFixed(2), 'rank correlation of kelp counted by divers with canopy seen from space']].map(([v, k]) => `<div class="tile"><div class="v">${v}</div><div class="k">${k}</div></div>`).join('');
+  drawUrchYears(null); drawEvent(null);
+  const LAB = { 'under 1': 'Under 1 urchin per m²', '1 to 5': '1 to 5', '5 to 15': '5 to 15', '15 or more': '15 or more' };
+  dots('urch-back', B.old_rule.map(x => ({ label: LAB[x.urchins], marks: [
+    { v: x.observed, ci: x.observed_ci, color: '--s1', text: `<b>${LAB[x.urchins]}</b><br>Came back: ${pct1(x.observed)} of ${x.n} low stretch-years<br>95% interval ${pct1(x.observed_ci[0])} to ${pct1(x.observed_ci[1])}` },
+    { v: x.expected, color: '--s2', text: `<b>${LAB[x.urchins]}</b><br>The old rule expects ${pct1(x.expected)}` }] })), { min: 0, max: .5, step: .1, rh: 40, tick: pct, axis: 'Share that came back the next year' });
+  dots('mpa-fig', [['low', 'before'], ['low', 'after'], ['back', 'before'], ['back', 'after']].map(([move, era]) => { const r = cal.find(x => x.move === move && x.era === era), label = `${move === 'low' ? 'Went low' : 'Came back'}, ${era === 'before' ? 'before 2014' : '2014 on'}`;
+    return { label, marks: [['no-take', '--s1', 'No-take stretches'], ['open', '--s2', 'Unprotected stretches']].map(([k, color, n]) => ({ v: r[k].rate, color, text: `<b>${label}</b><br>${n}: ${pct1(r[k].rate)} of ${r[k].n.toLocaleString('en-US')} stretch-years (${r[k].stretches} stretches)` })) }; }),
+    { min: 0, max: .4, step: .1, rh: 38, tick: pct, axis: 'Share of stretch-years each year, California' });
+  const max = Math.max(...Z.map(z => z.missing_share));
+  const verdict = z => z.urchins_on_low == null ? (z.surveyed_stretches ? 'Too few open diver counts to say.' : 'No open diver counts.') : z.dense_on_low >= .5 ? `Dense urchins. With 5 or more per m², ${pct(z.back_dense)} came back each year. With fewer, ${pct(z.back_sparse)}.` : `Few urchins: ${pct(z.dense_on_low)} of surveys reach 5 per m². Something else holds these stretches low.`;
+  $('zone-table').innerHTML = `<thead><tr><th scope="col">Zone</th><th scope="col">Low 4+ years in ${LW.last}</th><th scope="col">Came back each year since 2014</th><th scope="col">Share of the coast's missing recoveries</th><th scope="col">Urchins on low stretches since 2019</th><th scope="col">What the counts say</th></tr></thead><tbody>` +
+    Z.map(z => `<tr><th scope="row">${z.zone}</th><td>${z.low_4} of ${z.stretches}</td><td>${pct(z.observed)}, expected ${pct(z.expected)}</td><td><span class="bar" style="width:${(z.missing_share / max * 92).toFixed(1)}%"></span><span class="num">${pct(z.missing_share)}</span></td>` +
+      `<td>${z.urchins_on_low == null ? '—' : per(z.urchins_on_low) + ' per m²'}</td><td>${verdict(z)}</td></tr>`).join('') + '</tbody>';
+  const late = M.share_low[M.share_low.length - 1], dz = Z.filter(z => z.dense_on_low >= .5), nd = Z.filter(z => z.urchins_on_low == null), sum = a => a.reduce((t, z) => t + Math.round(z.missing_share * 100), 0) + '%';
+  const main = zone('Southern California mainland'), north = zone('Northern California'), baja = zone('Baja California'), socal = M.sites.find(x => x.region === 'Southern California');
+  $('mpa-note').textContent = `${M.stretches['no-take']} California stretches have at least half their kelp inside a no-take reserve and ${M.stretches.open} have none. The network was complete by the end of 2012, so the years before 2014 are close to a before-protection comparison for most of them.`;
+  $('urch-read').textContent = `Reading: since 2014 a low stretch with 5 or more urchins per m² the summer before came back ${pct(dense.observed)} of the time, and one with fewer ${pct(sparse.observed)}. The old rule expected about ${pct(B.surveyed_after.expected)} for both. ` +
+    `On surveyed stretches ${pct(B.missing.share)} of the missing recoveries (95% interval ${pct(B.missing.share_ci[0])} to ${pct(B.missing.share_ci[1])}) are on urchin-dense stretch-years. Urchins did not come first: in the three summers before a stretch went low, counts were no higher ahead of long spells (${per(bs.median_long)} per m²) than short ones (${per(bs.median_short)}). They climbed after the canopy went. ` + (cc ? `Central California is the exception: urchins were already up before its long spells (${per(cc.median_long)} per m² ahead of ${cc.long} long spells, ${per(cc.median_short)} ahead of ${cc.short} short ones). ` : '') +
+    `So urchins look like what holds a stretch down, not what knocks it down. The zones where low stretches are urchin-dense (${dz.map(z => z.zone).join(', ')}) hold ${sum(dz)} of the coast's missing recoveries. ` +
+    `The Southern California mainland does not fit: ${main.low_4} of its ${main.stretches} stretches have been low for four years or more, divers find ${per(main.urchins_on_low)} urchins per m² on them, and they came back ${pct(main.observed)} of the time against ${pct(main.expected)} expected. ` +
+    `${nd.map(z => z.zone).join(' and ')} hold ${sum(nd)} of the missing recoveries and have next to no open diver counts.`;
+  $('urch-read2').textContent = `Limits: in Northern California nearly every surveyed stretch is urchin-dense and ${pct1(north.observed)} came back, so urchins cannot be told apart from anything else that changed there. Divers count urchins in the open, and urchins leave their crevices when drift kelp runs out, so a rising count is partly a change in behaviour. ` +
+    `Reserves: stretches mostly inside no-take reserves went low ${pct(rate('low', 'after', 'no-take'))} of the time since 2014 against ${pct(rate('low', 'after', 'open'))} for unprotected ones, having been alike before (${pct(rate('low', 'before', 'no-take'))} and ${pct(rate('low', 'before', 'open'))}). ` +
+    `With temperature, history and place allowed for the odds are ×${M.low_after.odds.toFixed(2)} (95% interval ×${M.low_after.ci[0].toFixed(2)} to ×${M.low_after.ci[1].toFixed(2)}) since 2014 and ×${M.low_before.odds.toFixed(2)} (×${M.low_before.ci[0].toFixed(2)} to ×${M.low_before.ci[1].toFixed(2)}) before. In ${late.from}–${late.to} they spent ${pct(late['no-take'])} of years low against ${pct(late.open)}. ` +
+    `Southern California dive sites inside reserves have ${per(socal.mpa.urchins)} urchins per m² against ${per(socal.reference.urchins)} outside, and more than twice the lobsters. Reserves were not placed at random and a link between reserves and kelp in Southern California is already published, so this is a check on our pipeline. Coming back shows no clear reserve effect (×${M.back_after.odds.toFixed(2)}, ×${M.back_after.ci[0].toFixed(2)} to ×${M.back_after.ci[1].toFixed(2)}).`;
+  const ck = U.checks, r = (k) => `${pct1(Math.min(...ck.map(x => x[k])))} to ${pct1(Math.max(...ck.map(x => x[k])))}`;
+  $('urch-checks').innerHTML = `Lines at <b>2 or 10 per m²</b>, sites within 2 or 6 km, and either survey on its own all give the same split: ${r('dense')} of low stretches came back where urchins were dense and <b>${r('sparse')}</b> where they were not.`;
+  $('urch-match').innerHTML = `A dive site is a few hundred metres of reef and a stretch is about 5 km, so a site may not speak for its stretch. As a check, kelp counted by divers tracks canopy from space within the same stretch over time (<b>middle rank correlation ${U.agree.within_median.toFixed(2)}</b>, positive on ${pct(U.agree.within_positive)} of ${U.agree.within_n} stretches).`;
+}
+
+// ---- baselines
+function drawScores() {
+  const S = D.scores[state.scoreRegion], max = Math.max(...D.models.flatMap(m => S[m])), best = [0, 1, 2, 3].map(h => Math.min(...D.models.map(m => S[m][h])));
+  $('score-table').innerHTML = '<thead><tr><th scope="col">Forecast</th>' + [1, 2, 3, 4].map(h => `<th scope="col">${h} quarter${h > 1 ? 's' : ''} ahead</th>`).join('') + '</tr></thead><tbody>' +
+    D.models.map(m => `<tr><th scope="row">${NAMES[m]}</th>` + S[m].map((v, h) => `<td class="${v === best[h] ? 'best' : ''}"><span class="bar" style="width:${(v / max * 92).toFixed(1)}%"></span><span class="num">${v.toFixed(3)}</span>${v === best[h] ? '<span class="tag">best</span>' : ''}</td>`).join('') + '</tr>').join('') + '</tbody>';
+}
+
+// ---- top of page
+function drawTop() {
+  const n = D.counts, S = D.scores['All regions'], f = x => x.toLocaleString('en-US');
+  $('built').textContent = D.built;
+  const R = D.res, cross = R.cross[0], low = R.low_state.regions['All regions'], at = y => low[R.low_state.years.indexOf(y)], lastY = R.low_state.years[R.low_state.years.length - 1];
+  const warm = R.heat.find(x => x.event === '1997-98' && x.response === 'resist' && x.measure === 'warm_q'), best = Math.max(...R.cv.filter(x => x.event === '2014-16' && x.response === 'resist').map(x => x.r2_region));
+  const L = D.low, eb = L.rates['All regions'].eras, p2 = L.back.period_2019, now = L.now[0], uz = n => U.zones.find(z => z.zone === n);
+  $('know').innerHTML = [
+    `Forecasting: the one to beat is "same quarter last year" (error ${S.last_year[1].toFixed(3)} at two to four quarters ahead). Anything fitted before 2014 over-predicts afterwards.`,
+    `Which stretches lost more in 2014–16 is not predictable from anything we have (best held-out skill ${sg(best)}, where 1 is perfect), and they were not the ones hit in 1998 (rank correlation ${sg(cross.r_within)}, ${iv(cross.ci_within)}).`,
+    `Heat relative to normal never tracks loss. Absolute temperature does, clearly in 1997–98 (${sg(warm.r)}, ${iv(warm.ci)}). That matches published work, so it is a check on our pipeline, not a discovery.`,
+    `The loss kept growing after the heatwave: stretches stuck under 10% of a good year for three years running went from ${pct(at(2013))} in 2013 to ${pct(at(2016))} in 2016 and ${pct(at(lastY))} in ${lastY}.`,
+    `The rise is mostly a failure to come back. Each year ${pct(eb.before.came_back)} of low stretches used to return; since 2014 it is ${pct(eb.after.came_back)}. Going low rose only from ${pct(eb.before.went_low)} to ${pct(eb.after.went_low)}.`,
+    `A rule fitted before 2014 still held through 2018. From 2019 it expects ${pct(p2.expected)} of low stretches to return each year, given the real temperatures and surroundings, and ${pct(p2.observed)} did. ${now.low_4_plus} of ${now.known} stretches have now been low for four years or more.`,
+    `Urchins hold stretches down in the north and at the Channel Islands. Since 2014 a low stretch with 5 or more urchins per m² came back ${pct(U.back.split5[0].observed)} of the time, against ${pct(U.back.split5[1].observed)} with fewer. Counts rose after the canopy went, not before.`,
+    `The Southern California mainland, San Diego included, is low without urchins: ${uz('Southern California mainland').low_4} of ${uz('Southern California mainland').stretches} stretches have been low four years or more with ${per(uz('Southern California mainland').urchins_on_low)} urchins per m². Baja California holds ${pct(uz('Baja California').missing_share)} of the coast's missing recoveries and has no open diver counts.`
+  ].map(t => `<li>${t}</li>`).join('');
+  $('pipe').innerHTML = [
+    ['Kelp canopy', f(n.pixels) + ' pixels', `30 m Landsat pixels × ${n.quarters} quarters, ${n.first} to ${n.last}. Source: SBC LTER.`],
+    ['Sea temperature', f(n.days) + ' days', 'Daily maps at 25 km. Source: NOAA OISST.'],
+    ['Diver surveys', `${U.sites} sites`, `Urchins, their predators and kelp counted each summer, ${U.first} to ${U.last}. Sources: California statewide kelp forest monitoring, Reef Check California.`],
+    ['Protected areas', `${U.mpa.stretches['no-take']} stretches`, 'have at least half their kelp inside a no-take reserve. Source: California Department of Fish and Wildlife.'],
+    ['Modelling table', `${n.cells} stretches`, `About 5 km each, × ${n.quarters} quarters. Canopy seen in ${Math.round(n.observed * 100)}% of them. Heatwave thresholds set on 1984–2013 only.`],
+    ['Split', `${n.split}`, `Fit on ${f(n.train_rows)} rows before it, score on ${f(n.test_rows)} rows from it on (one quarter ahead).`],
+    ['Baselines', '5 forecasts', 'Scored by region and by how far ahead. See the table below.']
+  ].map(([k, v, d]) => `<div class="step"><b>${k}</b><div class="big">${v}</div><span>${d}</span></div>`).join('');
+  for (const [id, first] of [['region', 'Highlight: every region'], ['score-region', null], ['low-region', null], ['move-region', null]]) {
+    $(id).innerHTML = (first ? `<option value="-1">${first}</option>` : '<option>All regions</option>') + D.regions.map((r, i) => `<option value="${first ? i : r}">${first ? 'Highlight: ' : ''}${r}</option>`).join('');
+  }
+}
+
+function select(i) { state.sel = i; drawCoastOver(null); drawHead(); drawCell(null); drawScatter(); drawMap(); drawStuck(); }
+function drawAll() { drawCoast(); drawHead(); drawCell(null); drawStat(); drawScatter(); drawMap(); drawExplain(); drawLow(null); drawMoveTiles(); drawMoves(null); drawSpells(null); drawWhy(); drawUrchins(); drawScores(); }
+function seg(id, key, after) {
+  $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; state[key] = b.dataset.v; [...$(id).children].forEach(x => x.setAttribute('aria-pressed', x === b)); after(); });
+}
+seg('layer', 'layer', drawCoast);
+seg('metric', 'metric', () => { drawStat(); drawScatter(); drawMap(); });
+$('region').addEventListener('change', e => { state.region = +e.target.value; drawStat(); drawScatter(); drawMap(); });
+$('score-region').addEventListener('change', e => { state.scoreRegion = e.target.value; drawScores(); });
+$('xvar').addEventListener('change', e => { state.xvar = e.target.value; drawStat(); drawScatter(); });
+$('low-region').addEventListener('change', e => { state.lowRegion = e.target.value; drawLow(null); });
+$('move-region').addEventListener('change', e => { state.moveRegion = e.target.value; drawMoveTiles(); drawMoves(null); });
+seg('ev', 'ev', drawExplain);
+seg('resp', 'resp', drawExplain);
+let timer; window.addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(drawAll, 120); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawAll);
+drawTop(); drawAll();
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+[project]
+name = "kelpos"
+version = "0.1.0"
+description = "Why kelp forests stopped recovering: 42 years of satellite canopy from Baja California to Washington"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "h5netcdf>=1.8.3",
+    "netcdf4>=1.7.5.1.post1",
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
+    "scikit-learn>=1.10.0",
+    "scipy>=1.18.1",
+    "xarray>=2026.12.0",
+]
