@@ -139,6 +139,10 @@ out["cover"] = []
 for cvr in ("coralline_turf", "understory_100m2"):
     for tgt in ("young_n", "full_n"):
         y = x.assign(a=x.groupby(["campus", "year"])[cvr].rank(pct=True), b=x.groupby(["campus", "year"])[tgt].rank(pct=True)); row = {"cover": cvr, "plants": tgt, "r": r3(y.a.corr(y.b)), "ci": ci(boot([v for _, v in y.groupby("site")], lambda v: v.a.corr(v.b))), "n": int(len(y))}; out["cover"].append(row); print("  mainland, rank correlation within team and year", row)
+print("\n7. Palos Verdes, where divers have cleared urchins since 2013, and everywhere else")
+pv = lambda x: x.lat.between(33.68, 33.85); out["pv"] = []
+for nm, x in (("Palos Verdes", fix[pv(fix)]), ("Without Palos Verdes", fix[~pv(fix)]), ("Palos Verdes, any depth", m[pv(m)]), ("South of Santa Monica, without Palos Verdes", m[(m.lat < 33.95) & ~pv(m)])):
+    out["pv"] += by_depth(x, nm, MAIN)
 with open(sys.argv[8], "w") as f:
     json.dump(out, f, separators=(",", ":"), default=lambda o: o.item())
 print(f"\nwrote {sys.argv[8]}")
