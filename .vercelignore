@@ -5,3 +5,5 @@ dashboard
 Makefile
 pyproject.toml
 uv.lock
+plans
+predictions
