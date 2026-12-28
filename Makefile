@@ -17,7 +17,7 @@ mainland:
 	$(PY) scripts/mainland.py $(D)/cells.nc $(D)/patches.npz $(D)/resilience.json $(D)/divers.csv $(D)/reef.csv data/pier/la_jolla.zip data/upwelling/beuti_monthly.csv $(D)/mainland.json
 
 dashboard:
-	$(PY) scripts/make_dashboard.py $(D)/cells.nc $(D)/baselines.csv $(D)/resilience.json $(D)/low_state.json $(D)/urchins.json $(D)/mainland.json $(D)/young.json dashboard/template.html docs/index.html
+	$(PY) scripts/make_dashboard.py $(D)/cells.nc $(D)/baselines.csv $(D)/resilience.json $(D)/low_state.json $(D)/urchins.json $(D)/mainland.json $(D)/young.json $(D)/deep_canopy.json $(D)/clearing.json $(D)/light.json $(D)/light_depth.json $(D)/recovery.json $(D)/low_kelps.json $(D)/break_it.json $(D)/window.json $(D)/stuck.json $(D)/which_return.json dashboard/template.html docs/index.html
 
 figures:
 	$(PY) scripts/make_figures.py $(D)/low_state.json $(D)/urchins.json $(D)/young.json docs/figures
