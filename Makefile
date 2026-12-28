@@ -56,7 +56,7 @@ attack:
 	$(PY) scripts/break_it.py $(D)/cells.nc data/kelp/kelp.nc $(D)/divers.csv $(D)/break_it.json
 
 dashboard:
-	$(PY) scripts/make_dashboard.py $(D)/cells.nc $(D)/baselines.csv $(D)/resilience.json $(D)/low_state.json $(D)/urchins.json $(D)/mainland.json $(D)/young.json $(D)/deep_canopy.json $(D)/clearing.json $(D)/light.json $(D)/light_depth.json $(D)/recovery.json $(D)/low_kelps.json $(D)/break_it.json $(D)/window.json $(D)/stuck.json $(D)/which_return.json dashboard/template.html docs/index.html
+	$(PY) scripts/make_dashboard.py $(D)/cells.nc $(D)/baselines.csv $(D)/resilience.json $(D)/low_state.json $(D)/urchins.json $(D)/mainland.json $(D)/young.json $(D)/deep_canopy.json $(D)/clearing.json $(D)/light.json $(D)/light_depth.json $(D)/recovery.json $(D)/low_kelps.json $(D)/break_it.json $(D)/window.json $(D)/stuck.json $(D)/which_return.json dashboard/template.html index.html
 
 figures:
 	$(PY) scripts/make_figures.py $(D)/low_state.json $(D)/urchins.json $(D)/young.json docs/figures
@@ -65,7 +65,7 @@ test:
 	$(PY) -m unittest discover -s tests -v
 
 serve:
-	$(PY) -m http.server 5181 --bind 127.0.0.1 --directory docs
+	$(PY) -m http.server 5181 --bind 127.0.0.1
 
 # From the raw files: download them first (see README), then rebuild the derived tables.
 data:
