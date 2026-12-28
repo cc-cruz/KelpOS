@@ -6,6 +6,8 @@ Kelp has always crashed and come back. Before 2014, a stretch of coast that lost
 
 **[Interactive dashboard: kelpos.carsoncruz.com](https://kelpos.carsoncruz.com)**
 
+The same page is [`index.html`](index.html) at the top of this repo. It is one self-contained file: download it and open it in a browser.
+
 ![Yearly share of low kelp stretches that came back, observed and expected](docs/figures/recovery.svg)
 
 A stretch is about 5 km of coast. It is low when its yearly peak canopy drops under 10% of a good year, and back when it reaches 25%.
@@ -108,19 +110,20 @@ make window     # the rescue-window test (resamples the coast, slow)
 make stuck      # the diver check on stuck reefs
 make predict    # choose the prediction model, then score it on 2020-25
 make forecast   # write the dated predictions again, into build/
-make dashboard  # rebuild docs/index.html from the saved results
+make dashboard  # rebuild index.html from the saved results
 make serve      # dashboard at http://localhost:5181
 ```
 
 The other tests read raw files (below): `make mainland`, `make depth`, `make deep`, `make clearing`, `make light`, `make recovery` and `make attack`.
 
 ```
+index.html        the interactive dashboard, built from the results
 scripts/          one script per step, each with its method and usage at the top
 plans/            each later test, written before it was run, with its result
 predictions/      dated predictions, frozen until they can be scored
 data/derived/     stretch and patch canopy, diver counts, reef cover, reserve overlap, results as JSON
 dashboard/        page template
-docs/index.html   the interactive dashboard, built from the results
+docs/figures/     the charts in this readme
 tests/            checks on the parts every result rests on
 ```
 
