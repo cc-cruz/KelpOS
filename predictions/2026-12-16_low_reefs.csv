@@ -1,0 +1,221 @@
+rank,group,lat,lon,region,years_low,chance_2028,chance_2031,guess_share_of_past_healthy,guess_canopy_2025
+1,likeliest quarter,36.2041,-121.7412,Central California,3,0.9493,0.9952,0.9231,0.1965
+2,likeliest quarter,35.9217,-121.4776,Central California,3,0.9366,0.9927,0.9,0.1291
+3,likeliest quarter,48.2386,-124.1697,Oregon and Washington,4,0.9298,0.992,0.8333,0.1033
+4,likeliest quarter,35.7826,-121.3396,Central California,3,0.9142,0.9873,0.7317,0.2127
+5,likeliest quarter,35.2641,-120.8989,Central California,1,0.9093,0.98,0.6341,0.0802
+6,likeliest quarter,36.1173,-121.6378,Central California,5,0.9086,0.9876,0.881,0.213
+7,likeliest quarter,36.0221,-121.5712,Central California,3,0.895,0.9816,0.881,0.186
+8,likeliest quarter,35.4772,-121.0306,Central California,3,0.8914,0.9804,0.6829,0.2044
+9,likeliest quarter,36.1375,-121.6567,Central California,3,0.8568,0.9675,0.8571,0.1272
+10,likeliest quarter,36.1612,-121.6794,Central California,3,0.8161,0.9489,0.9189,0.0779
+11,likeliest quarter,35.2306,-120.8839,Central California,3,0.7721,0.9248,0.8293,0.1783
+12,likeliest quarter,36.3781,-121.9076,Central California,3,0.7636,0.9197,0.8974,0.0825
+13,likeliest quarter,35.2476,-120.9014,Central California,1,0.7565,0.8941,0.6098,0.0262
+14,likeliest quarter,32.7191,-117.2693,Southern California,10,0.7514,0.9276,0.641,0.1226
+15,likeliest quarter,48.138,-123.5913,Oregon and Washington,5,0.7074,0.8919,0.8537,0.1539
+16,likeliest quarter,35.2017,-120.8465,Central California,3,0.7032,0.8794,0.4146,0.0693
+17,likeliest quarter,35.4959,-121.055,Central California,3,0.6994,0.8766,0.6829,0.092
+18,likeliest quarter,36.9516,-122.0934,Central California,2,0.6473,0.8257,0.9024,0.1005
+19,likeliest quarter,33.9934,-120.0329,Southern California,3,0.6393,0.8296,0.6341,0.0719
+20,likeliest quarter,44.7728,-124.073,Oregon and Washington,1,0.6343,0.7942,0.6154,0.0285
+21,likeliest quarter,33.0371,-117.3025,Southern California,10,0.6146,0.8334,0.4146,0.1191
+22,likeliest quarter,32.8235,-117.2896,Southern California,3,0.5942,0.7902,0.725,0.0695
+23,likeliest quarter,33.2888,-117.4904,Southern California,11,0.5883,0.8127,0.3,0.0905
+24,likeliest quarter,36.3344,-121.903,Central California,3,0.5833,0.7801,0.8571,0.0456
+25,likeliest quarter,34.0229,-119.8884,Southern California,7,0.583,0.8002,0.7073,0.1228
+26,likeliest quarter,30.1525,-115.809,Baja California,3,0.5701,0.7678,0.4167,0.0749
+27,likeliest quarter,42.2406,-124.4088,Oregon and Washington,4,0.5511,0.7575,0.65,0.0687
+28,likeliest quarter,31.4231,-116.5184,Baja California,3,0.5359,0.7344,0.7143,0.0686
+29,likeliest quarter,31.2676,-116.3929,Baja California,3,0.5285,0.7269,0.8333,0.0827
+30,likeliest quarter,34.0347,-118.8814,Southern California,3,0.519,0.7172,0.8537,0.2327
+31,likeliest quarter,27.9014,-115.2169,Baja California,4,0.5137,0.7201,0.3333,0.1825
+32,likeliest quarter,39.5855,-123.7848,Northern California,3,0.5107,0.7086,0.8,0.0517
+33,likeliest quarter,31.5288,-116.6649,Baja California,3,0.4981,0.6954,0.9024,0.0354
+34,likeliest quarter,35.7978,-121.3529,Central California,9,0.4962,0.7215,0.6098,0.2243
+35,likeliest quarter,36.6324,-121.9276,Central California,9,0.4705,0.6942,0.775,0.1281
+36,likeliest quarter,44.8168,-124.0686,Oregon and Washington,1,0.4521,0.6072,0.75,0.0832
+37,likeliest quarter,35.1746,-120.7875,Central California,15,0.442,0.6715,0.275,0.11
+38,likeliest quarter,30.8607,-116.1959,Baja California,3,0.4352,0.6257,0.4571,0.0924
+39,likeliest quarter,34.0398,-118.9227,Southern California,3,0.4311,0.621,0.881,0.0518
+40,likeliest quarter,28.2964,-115.5767,Baja California,11,0.4207,0.642,0.5806,0.1024
+41,likeliest quarter,36.0109,-121.5304,Central California,7,0.4156,0.6266,0.8049,0.0517
+42,likeliest quarter,43.3208,-124.3885,Oregon and Washington,2,0.4083,0.5807,0.95,0.0264
+43,likeliest quarter,36.5734,-121.9691,Central California,7,0.4051,0.6141,0.8158,0.0361
+44,likeliest quarter,33.2859,-119.5253,Southern California,6,0.3845,0.5853,0.5854,0.1309
+45,likeliest quarter,33.0724,-117.3163,Southern California,10,0.3832,0.5951,0.4146,0.0622
+46,likeliest quarter,34.0158,-120.3709,Southern California,7,0.382,0.586,0.8293,0.089
+47,likeliest quarter,38.8959,-123.7046,Northern California,11,0.3695,0.5799,0.675,0.0784
+48,likeliest quarter,34.0558,-119.789,Southern California,6,0.3551,0.5485,0.439,0.0827
+49,likeliest quarter,34.0179,-120.3287,Southern California,7,0.354,0.5508,0.7317,0.1104
+50,likeliest quarter,32.9867,-117.2832,Southern California,10,0.3539,0.5582,0.439,0.054
+51,likeliest quarter,36.4287,-121.9236,Central California,7,0.3437,0.5375,0.8,0.0155
+52,likeliest quarter,32.9795,-118.535,Southern California,11,0.3377,0.539,0.381,0.0275
+53,likeliest quarter,33.2726,-119.4833,Southern California,4,0.3328,0.5088,0.5476,0.0278
+54,likeliest quarter,35.5445,-121.1056,Central California,5,0.3323,0.5143,0.5122,0.0129
+55,likeliest quarter,34.0585,-119.9207,Southern California,8,0.3258,0.5169,0.5854,0.1154
+56,middle half,34.0177,-119.629,Southern California,8,0.3141,0.5013,0.6098,0.0267
+57,middle half,27.5256,-114.7327,Baja California,11,0.3109,0.5031,0.5938,0.1468
+58,middle half,33.9078,-120.0742,Southern California,3,0.3081,0.468,0.6829,0.1027
+59,middle half,34.3916,-119.5386,Southern California,3,0.2999,0.457,0.6829,0.1553
+60,middle half,31.6166,-116.6701,Baja California,3,0.2976,0.4539,0.878,0.0104
+61,middle half,31.5707,-116.6837,Baja California,7,0.2946,0.472,0.8293,0.0099
+62,middle half,34.4603,-120.0349,Central California,4,0.2899,0.4516,0.5854,0.1345
+63,middle half,42.0403,-124.2767,Oregon and Washington,5,0.2864,0.4527,0.6316,0.2214
+64,middle half,36.6122,-121.9605,Central California,6,0.2838,0.4534,0.725,0.0498
+65,middle half,31.8082,-116.8066,Baja California,5,0.2788,0.4421,0.4878,0.0697
+66,middle half,28.2142,-115.2649,Baja California,11,0.2787,0.4586,0.3939,0.1915
+67,middle half,36.5177,-121.9543,Central California,5,0.2767,0.4393,0.8649,0.0051
+68,middle half,31.9926,-116.858,Baja California,6,0.2627,0.4239,0.5714,0.0187
+69,middle half,29.4151,-115.1278,Baja California,11,0.2578,0.4285,0.3939,0.1117
+70,middle half,34.0199,-120.1733,Southern California,7,0.256,0.4176,0.6098,0.0687
+71,middle half,29.6117,-115.5317,Baja California,11,0.246,0.4113,0.2727,0.1297
+72,middle half,30.2199,-115.805,Baja California,3,0.237,0.3702,0.5278,0.0
+73,middle half,28.0227,-115.1916,Baja California,13,0.2347,0.3971,0.1852,0.0786
+74,middle half,36.4755,-121.9394,Central California,7,0.2315,0.3819,0.8,0.0112
+75,middle half,39.1254,-123.7245,Northern California,12,0.2312,0.3908,0.275,0.0397
+76,middle half,28.0261,-115.2658,Baja California,11,0.2286,0.3856,0.5556,0.0272
+77,middle half,34.0153,-118.7788,Southern California,6,0.2281,0.3739,0.5854,0.1587
+78,middle half,29.7885,-115.8036,Baja California,7,0.2265,0.3746,0.6111,0.0406
+79,middle half,42.7386,-124.5134,Oregon and Washington,7,0.2259,0.3736,0.561,0.0385
+80,middle half,28.3122,-115.576,Baja California,11,0.2229,0.377,0.5312,0.0827
+81,middle half,38.8472,-123.6603,Northern California,4,0.221,0.3544,0.725,0.061
+82,middle half,34.0377,-120.4589,Southern California,7,0.2181,0.3621,0.6585,0.0668
+83,middle half,34.0558,-119.8162,Southern California,13,0.2175,0.3711,0.2927,0.0374
+84,middle half,34.4101,-119.7789,Southern California,3,0.2155,0.3395,0.5854,0.1079
+85,middle half,33.5638,-117.8352,Southern California,7,0.2153,0.3578,0.1667,0.0427
+86,middle half,39.2671,-123.7931,Northern California,11,0.2132,0.3623,0.6923,0.0203
+87,middle half,31.7322,-116.7308,Baja California,5,0.206,0.3372,0.7073,0.0354
+88,middle half,32.269,-117.0251,Baja California,10,0.1996,0.34,0.6486,0.0067
+89,middle half,38.874,-123.6793,Northern California,11,0.1949,0.3342,0.625,0.019
+90,middle half,31.8072,-116.7969,Baja California,6,0.1879,0.3134,0.439,0.031
+91,middle half,34.4151,-119.6237,Southern California,7,0.1871,0.315,0.4878,0.0188
+92,middle half,30.4867,-116.1178,Baja California,7,0.1844,0.3107,0.6667,0.0057
+93,middle half,38.5961,-123.3562,Northern California,12,0.1822,0.3154,0.5526,0.0242
+94,middle half,33.8029,-118.4055,Southern California,1,0.1784,0.2603,0.5714,0.0033
+95,middle half,31.7905,-116.7881,Baja California,7,0.1756,0.2971,0.3171,0.0522
+96,middle half,31.3143,-116.4344,Baja California,5,0.1734,0.2878,0.6829,0.0404
+97,middle half,33.0185,-117.2917,Southern California,10,0.1727,0.298,0.4146,0.0218
+98,middle half,29.6182,-115.5708,Baja California,2,0.1714,0.2658,0.697,0.0013
+99,middle half,29.2788,-114.8788,Baja California,11,0.1711,0.2966,0.1818,0.0172
+100,middle half,31.9797,-116.8314,Baja California,7,0.1709,0.2898,0.7381,0.0125
+101,middle half,38.9199,-123.7256,Northern California,11,0.1683,0.2922,0.575,0.0342
+102,middle half,39.0581,-123.6985,Northern California,12,0.1677,0.2922,0.375,0.074
+103,middle half,42.7163,-124.4744,Oregon and Washington,3,0.1671,0.268,0.561,0.0601
+104,middle half,35.148,-120.6721,Central California,6,0.1647,0.2776,0.475,0.0086
+105,middle half,29.7374,-115.7676,Baja California,7,0.1632,0.2776,0.6389,0.0217
+106,middle half,29.913,-115.7392,Baja California,2,0.1612,0.2507,0.6,0.0041
+107,middle half,39.2845,-123.8043,Northern California,12,0.1567,0.2746,0.5385,0.0361
+108,middle half,32.2463,-116.9635,Baja California,6,0.1545,0.2615,0.6053,0.005
+109,middle half,35.2657,-120.9012,Central California,9,0.151,0.2618,0.5366,0.0004
+110,middle half,31.6889,-116.6729,Baja California,7,0.1476,0.2528,0.575,0.0045
+111,middle half,38.7859,-123.5632,Northern California,4,0.1418,0.2346,0.5897,0.0151
+112,middle half,34.0287,-118.7266,Southern California,6,0.1399,0.2383,0.6098,0.067
+113,middle half,38.7171,-123.4699,Northern California,12,0.1366,0.2415,0.5897,0.0109
+114,middle half,28.2983,-115.6044,Baja California,11,0.1349,0.2379,0.5862,0.0078
+115,middle half,28.2944,-115.5442,Baja California,11,0.1344,0.2371,0.5667,0.0132
+116,middle half,35.4448,-120.9571,Central California,3,0.1311,0.2131,0.6829,0.0035
+117,middle half,38.5266,-123.2738,Northern California,11,0.1307,0.2308,0.5897,0.0138
+118,middle half,34.0193,-120.2248,Southern California,12,0.1244,0.2213,0.5122,0.0308
+119,middle half,32.0227,-116.8833,Baja California,6,0.1216,0.2087,0.7317,0.0014
+120,middle half,32.2304,-116.9367,Baja California,10,0.1201,0.2122,0.525,0.0028
+121,middle half,30.869,-116.2196,Baja California,5,0.1198,0.2031,0.5429,0.0051
+122,middle half,34.3419,-119.4256,Southern California,7,0.1192,0.2067,0.439,0.0145
+123,middle half,38.5729,-123.3352,Northern California,12,0.1192,0.2126,0.5526,0.0081
+124,middle half,39.1833,-123.7611,Northern California,12,0.1191,0.2124,0.4615,0.0216
+125,middle half,32.5683,-117.1582,Southern California,10,0.1163,0.2058,0.2821,0.0
+126,middle half,31.8513,-116.8028,Baja California,33,0.1156,0.213,0.1707,0.0
+127,middle half,28.0278,-115.2314,Baja California,11,0.1139,0.2028,0.5556,0.0005
+128,middle half,27.7032,-114.9474,Baja California,4,0.1122,0.1877,0.5667,0.0
+129,middle half,31.4759,-116.618,Baja California,3,0.1112,0.182,0.5238,0.0046
+130,middle half,33.387,-117.6101,Southern California,11,0.1095,0.1953,0.3077,0.0
+131,middle half,39.3181,-123.8114,Northern California,12,0.1082,0.1939,0.4474,0.0171
+132,middle half,33.9435,-120.2071,Southern California,12,0.1078,0.1932,0.4634,0.0099
+133,middle half,39.4216,-123.8207,Northern California,12,0.1069,0.1917,0.4615,0.0261
+134,middle half,34.0295,-120.1246,Southern California,11,0.1061,0.1895,0.439,0.0148
+135,middle half,29.8833,-115.7242,Baja California,1,0.1045,0.1554,0.4571,0.0
+136,middle half,33.9207,-120.0298,Southern California,11,0.1041,0.1861,0.4878,0.008
+137,middle half,39.0778,-123.708,Northern California,12,0.1036,0.186,0.425,0.0262
+138,middle half,31.8729,-116.6861,Baja California,10,0.1031,0.1835,0.2857,0.0043
+139,middle half,31.5067,-116.6362,Baja California,5,0.1028,0.1756,0.5238,0.0031
+140,middle half,29.7443,-115.7464,Baja California,7,0.1022,0.1785,0.3889,0.0044
+141,middle half,28.0572,-115.2694,Baja California,11,0.102,0.1826,0.6061,0.0046
+142,middle half,29.336,-114.9353,Baja California,11,0.1019,0.1825,0.2727,0.0
+143,middle half,31.7115,-116.6881,Baja California,7,0.1007,0.176,0.4878,0.0042
+144,middle half,29.7801,-115.7881,Baja California,10,0.0996,0.1777,0.6111,0.0034
+145,middle half,38.8043,-123.5945,Northern California,8,0.0988,0.1742,0.575,0.0062
+146,middle half,29.875,-115.7724,Baja California,7,0.0963,0.1686,0.4857,0.0015
+147,middle half,28.3062,-115.5418,Baja California,11,0.0949,0.1704,0.5333,0.002
+148,middle half,33.468,-117.7244,Southern California,11,0.0945,0.1697,0.381,0.0011
+149,middle half,32.6566,-117.2447,Southern California,6,0.0944,0.1638,0.4737,0.0009
+150,middle half,38.8287,-123.6276,Northern California,11,0.0942,0.1692,0.5,0.0035
+151,middle half,32.1697,-116.9146,Baja California,7,0.0941,0.1648,0.7317,0.0
+152,middle half,31.3302,-116.4579,Baja California,7,0.0934,0.1638,0.5952,0.0025
+153,middle half,29.9166,-115.7711,Baja California,7,0.092,0.1614,0.6111,0.0036
+154,middle half,34.0606,-120.3782,Southern California,10,0.0886,0.1587,0.55,0.0017
+155,middle half,38.6446,-123.403,Northern California,12,0.0872,0.1577,0.4211,0.0045
+156,middle half,27.9804,-115.2182,Baja California,11,0.0871,0.157,0.3333,0.0005
+157,middle half,31.4414,-116.5935,Baja California,5,0.0871,0.1497,0.2857,0.0
+158,middle half,34.0078,-120.2536,Southern California,20,0.0869,0.1604,0.2439,0.0038
+159,middle half,32.8529,-117.2815,Southern California,10,0.0869,0.1558,0.4103,0.001
+160,middle half,42.6948,-124.4636,Oregon and Washington,15,0.0864,0.1578,0.4286,0.0108
+161,middle half,31.2703,-116.4067,Baja California,9,0.0863,0.1539,0.3333,0.0013
+162,middle half,33.4069,-117.6251,Southern California,7,0.086,0.1513,0.175,0.0
+163,middle half,30.8422,-116.2102,Baja California,5,0.0845,0.1454,0.2,0.0
+164,middle half,38.5052,-123.237,Northern California,11,0.0827,0.1492,0.5897,0.0063
+165,middle half,32.3759,-117.2294,Baja California,10,0.0825,0.1482,0.3684,0.003
+166,least likely quarter,33.3708,-117.5917,Southern California,11,0.0816,0.1475,0.2821,0.0
+167,least likely quarter,39.3796,-123.8252,Northern California,12,0.0794,0.1441,0.4872,0.0055
+168,least likely quarter,34.0458,-118.9595,Southern California,7,0.0785,0.1384,0.7,0.0
+169,least likely quarter,30.8347,-116.1864,Baja California,14,0.0781,0.1429,0.1143,0.0
+170,least likely quarter,38.954,-123.7438,Northern California,12,0.0778,0.1414,0.375,0.0031
+171,least likely quarter,39.1637,-123.7447,Northern California,12,0.0774,0.1407,0.275,0.002
+172,least likely quarter,32.6475,-117.2437,Southern California,10,0.0768,0.1384,0.1579,0.0
+173,least likely quarter,34.0547,-120.4523,Southern California,15,0.0768,0.1409,0.2927,0.0
+174,least likely quarter,34.0532,-120.3427,Southern California,11,0.0767,0.1389,0.35,0.0013
+175,least likely quarter,31.8955,-116.7224,Baja California,11,0.0766,0.1386,0.2619,0.0
+176,least likely quarter,29.7521,-115.7466,Baja California,7,0.0763,0.1346,0.3889,0.0
+177,least likely quarter,38.6754,-123.4266,Northern California,12,0.0763,0.1386,0.4359,0.0039
+178,least likely quarter,32.1385,-116.8968,Baja California,10,0.0759,0.1368,0.2683,0.0011
+179,least likely quarter,33.1238,-117.3394,Southern California,10,0.0758,0.1366,0.2683,0.0
+180,least likely quarter,34.057,-120.4272,Southern California,8,0.0752,0.134,0.561,0.0025
+181,least likely quarter,31.0847,-116.3287,Baja California,9,0.0748,0.1341,0.225,0.0
+182,least likely quarter,32.8382,-117.3028,Southern California,10,0.0737,0.1329,0.2821,0.0
+183,least likely quarter,38.546,-123.3036,Northern California,12,0.0736,0.134,0.4359,0.005
+184,least likely quarter,27.5057,-114.6805,Baja California,11,0.0732,0.1327,0.4118,0.0
+185,least likely quarter,32.4517,-119.1242,Baja California,12,0.0709,0.1292,0.275,0.0
+186,least likely quarter,39.481,-123.8094,Northern California,12,0.0705,0.1286,0.2927,0.0074
+187,least likely quarter,42.6652,-124.4326,Oregon and Washington,8,0.0705,0.1258,0.5476,0.0257
+188,least likely quarter,31.4446,-116.6068,Baja California,5,0.0688,0.1191,0.4048,0.0
+189,least likely quarter,34.4125,-119.5863,Southern California,11,0.0683,0.1241,0.35,0.0013
+190,least likely quarter,30.2731,-115.8105,Baja California,5,0.0675,0.1168,0.6,0.0
+191,least likely quarter,32.146,-116.9089,Baja California,10,0.0667,0.1207,0.5366,0.0
+192,least likely quarter,42.8213,-124.5815,Oregon and Washington,7,0.0666,0.118,0.4146,0.0032
+193,least likely quarter,32.5637,-117.1462,Southern California,16,0.064,0.1185,0.1,0.0
+194,least likely quarter,39.2222,-123.7787,Northern California,12,0.0629,0.115,0.4359,0.0067
+195,least likely quarter,29.5869,-115.5767,Baja California,7,0.062,0.1101,0.4545,0.0
+196,least likely quarter,29.8372,-115.7784,Baja California,7,0.062,0.11,0.4,0.0001
+197,least likely quarter,27.1363,-114.3142,Baja California,13,0.0609,0.1119,0.3235,0.0017
+198,least likely quarter,33.9947,-120.253,Southern California,12,0.0592,0.1085,0.3902,0.0
+199,least likely quarter,32.4472,-119.1269,Baja California,12,0.058,0.1063,0.4,0.0
+200,least likely quarter,38.6226,-123.3824,Northern California,12,0.0578,0.106,0.4054,0.0009
+201,least likely quarter,32.2536,-116.9877,Baja California,10,0.0577,0.1048,0.3947,0.0001
+202,least likely quarter,42.7856,-124.6023,Oregon and Washington,10,0.0562,0.1022,0.2683,0.0033
+203,least likely quarter,32.5131,-117.1357,Baja California,10,0.0562,0.1022,0.3077,0.0
+204,least likely quarter,34.0292,-118.6887,Southern California,6,0.0561,0.0989,0.5366,0.0
+205,least likely quarter,28.3109,-115.6076,Baja California,11,0.0556,0.1015,0.5161,0.0001
+206,least likely quarter,34.0365,-118.5907,Southern California,5,0.0549,0.0955,0.2683,0.0
+207,least likely quarter,38.494,-123.2177,Northern California,12,0.0541,0.0994,0.4359,0.0
+208,least likely quarter,33.1566,-117.3613,Southern California,10,0.054,0.0982,0.25,0.0
+209,least likely quarter,27.4809,-114.6209,Baja California,11,0.0521,0.0954,0.4848,0.0
+210,least likely quarter,34.0485,-119.9048,Southern California,12,0.0518,0.0953,0.439,0.0
+211,least likely quarter,39.6608,-123.796,Northern California,9,0.0488,0.0884,0.3095,0.0023
+212,least likely quarter,27.1099,-114.2924,Baja California,11,0.0485,0.0889,0.3235,0.0016
+213,least likely quarter,42.7874,-124.5905,Oregon and Washington,11,0.0462,0.0847,0.3171,0.0003
+214,least likely quarter,33.3449,-117.5616,Southern California,7,0.0461,0.0824,0.3846,0.0
+215,least likely quarter,34.3931,-119.5561,Southern California,7,0.045,0.0805,0.3415,0.0
+216,least likely quarter,27.1707,-114.4209,Baja California,11,0.0426,0.0782,0.5294,0.0001
+217,least likely quarter,27.1459,-114.3757,Baja California,11,0.0419,0.077,0.3529,0.0
+218,least likely quarter,39.6894,-123.8045,Northern California,12,0.0395,0.0731,0.2381,0.0036
+219,least likely quarter,27.4582,-114.5895,Baja California,11,0.0393,0.0723,0.3235,0.0
+220,least likely quarter,27.2247,-114.4811,Baja California,11,0.0378,0.0695,0.4706,0.0001
