@@ -1,7 +1,7 @@
 PY ?= uv run python
 D = data/derived
 
-.PHONY: results mainland window stuck predict forecast depth deep clearing light recovery attack dashboard figures test serve data
+.PHONY: results mainland window stuck predict forecast depth deep clearing light recovery attack waves storms dashboard figures test serve data
 
 # From the derived tables in this repo: no downloads needed.
 results:
@@ -54,6 +54,13 @@ recovery:
 
 attack:
 	$(PY) scripts/break_it.py $(D)/cells.nc data/kelp/kelp.nc $(D)/divers.csv $(D)/break_it.json
+
+# The storm test: waves fetches daily wave heights from 22 NOAA buoys (about 7 MB), storms runs the test on them.
+waves:
+	sh scripts/fetch_waves.sh data/waves_coast
+
+storms:
+	$(PY) scripts/storms.py $(D)/cells.nc data/waves_coast $(D)/storms.json
 
 dashboard:
 	$(PY) scripts/make_dashboard.py $(D)/cells.nc $(D)/baselines.csv $(D)/resilience.json $(D)/low_state.json $(D)/urchins.json $(D)/mainland.json $(D)/young.json $(D)/deep_canopy.json $(D)/clearing.json $(D)/light.json $(D)/light_depth.json $(D)/recovery.json $(D)/low_kelps.json $(D)/break_it.json $(D)/window.json $(D)/stuck.json $(D)/which_return.json $(D)/storms.json dashboard/template.html index.html
