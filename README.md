@@ -55,6 +55,10 @@ A stretch is about 5 km of coast. It is low when its yearly peak canopy drops un
 13. **Diver surveys could not settle it.** With 36 stuck sites and 25 that came back, stuck reefs were not clearly different the year they fell, and did not clearly get worse with time. The samples are small enough that this is "can't tell", not "no difference" ([plan](plans/stuck_reefs_test.md)).
 14. **We could not predict which fallen reefs come back.** A model chosen on earlier years, with everything after 2019 cut off in code, ranked the 218 stretches that were low at the end of 2019 by their chance of being back by 2025. It scored 58% (43% to 74%), where a coin flip gets 50%, and a one-line guess got 75%. It learned from years when 84% of fallen reefs were back within six years. In the test, 33% were ([plan](plans/which_return_test.md)).
 
+### A forecast that passed its test
+
+15. **A canopy forecast refitted every year beats the simple guesses.** Boosted trees on each stretch's own canopy history forecast its canopy one to four quarters ahead. They are refitted each year with later data cut off in code. On 2019–25 the average error was 0.108, against 0.144 for "same quarter last year", which is 25% lower (20% to 29%). It won in all five regions and at all four lead times. The model was chosen on 2014–18 and scored once ([plan and results](plans/canopy_forecast.md)). Adding temperature or neighbouring stretches did not help. Checks added afterwards show that about half the gain is smoothing: against the best smoothed guess the forecast is 14% better (7% to 22%). It does not say why kelp stopped coming back, the test years are ones we had already studied, and its gain ran from 42% in 2019 to none in 2024.
+
 ## Dated predictions
 
 [`predictions/2026-12-16_low_reefs.csv`](predictions/2026-12-16_low_reefs.csv) ranks the 220 stretches that were low at the end of 2025 by their chance of being back by 2028 and by 2031. The likeliest quarter averages 58% by 2028, the least likely quarter 6%.
@@ -62,6 +66,10 @@ A stretch is about 5 km of coast. It is low when its yearly peak canopy drops un
 They come from the model that looked best in hindsight on the failed test above, so they are not evidence of anything yet. Run from 2019, that model said 62% would return and 33% did, so its order may be worth more than its percentages: 36 of the 54 stretches it ranked highest came back, and 1 of the 54 it ranked lowest.
 
 The file is frozen. Its SHA-256 is `babef76b4ad42db0a7331c85da6b1204d49c6ce85048ac55784306acf07cb742`. It will be scored once the 2028 canopy is in, early in 2029.
+
+[`predictions/2026-12-28_canopy_forecast.csv`](predictions/2026-12-28_canopy_forecast.csv) holds 1,691 canopy forecasts for all 423 stretches, for October 2026 to September 2027. They come from the forecast in finding 15, fitted on everything observed through September 2026. Each row also carries the two simple guesses it has to beat. It passes if its error is at least 5% below the better guess's, by the [rule fixed in the plan](plans/canopy_forecast.md#dated-forecasts). The forecasts are middle values, so they should not be added up into a coast total.
+
+This file is frozen too. Its SHA-256 is `982c842e3601ced1ca3d593952fa867875f9abd1ae518034bccdc786cb12c09a`. It will be scored once, when the canopy record includes July to September 2027.
 
 ## What is known and what is not
 
@@ -79,13 +87,14 @@ This is exploratory work and has not been peer reviewed.
 - Baja California holds about 35% of the missing recoveries, and we found no open diver counts for it.
 - Temperature is known only at 25 km. Water clarity comes in 4 km squares. The wave buoy used for San Diego is about 170 km away, and the storm test has one number for a whole region and winter, so it cannot say which reefs were exposed.
 - Heat exposure did not predict which stretches lost more canopy in 2014–16. No predictor set beat the regional average on held-out coast.
+- The canopy forecast has not yet been tested on years we had not looked at. Its inputs were chosen knowing that low stretches stay low. Asked only whether a stretch will be under 10% of a good year a year ahead, it was right 81% of the time, no better than "same as now".
 - In data not used in any test, 1.8% of low stretches were back by September 2026, against 30.5% by September in 1985–2013. But 2026 had a heatwave.
 
 ## Methods
 
 | Question | Approach |
 |---|---|
-| Can canopy be forecast? | Five baselines, one to four quarters ahead, fitted before 2014 and scored after. "Same quarter last year" is the one to beat beyond one quarter (error 0.169, where 1.0 is a good year). |
+| Can canopy be forecast? | Five baselines, one to four quarters ahead, fitted before 2014 and scored after. "Same quarter last year" is the one to beat beyond one quarter (error 0.169, where 1.0 is a good year). Then a model refitted every year: six candidates compared on 2014–18, the winner scored once on 2019–25, and a check that swaps all later data for random numbers and requires the same forecasts. |
 | What predicts loss in a heatwave? | Random forests with whole 1° blocks of coast held out, plus quiet-year placebo windows to catch regression to the mean |
 | Why don't stretches come back? | A two-state model of each stretch, with logistic regression and gradient boosting fitted before 2014 and applied to the conditions that really occurred afterwards |
 | Is the slowdown real? | Eight attacks with pass marks fixed first: another yardstick, simulated hard cases, sliding windows, leaving regions out, satellite coverage, divers only, and normal-temperature years only. A ninth, added later, uses winter storm waves at NOAA buoys. |
@@ -112,6 +121,8 @@ make window     # the rescue-window test (resamples the coast, slow)
 make stuck      # the diver check on stuck reefs
 make predict    # choose the prediction model, then score it on 2020-25
 make forecast   # write the dated predictions again, into build/
+make canopy     # the canopy forecast: leak check, choose on 2014-18, score on 2019-25 (several minutes)
+make canopy-forward  # write the dated canopy forecasts again, into build/
 make dashboard  # rebuild index.html from the saved results
 make serve      # dashboard at http://localhost:5181
 ```
