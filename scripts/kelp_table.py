@@ -24,6 +24,7 @@ def load(path):
     t.z = np.minimum(canopy[pick] / t.scale[:, None], CAP)                         # 1.0 = the cell's good year before SPLIT
     t.anom, t.mhw, t.mhw_dd = ds.sst_anom.values[pick], ds.mhw_days.values[pick], ds.mhw_degree_days.values[pick]
     t.sst, t.sst_max = ds.sst_mean.values[pick], ds.sst_max.values[pick]
+    t.cold = ds.cold_days.values[pick]
     t.region = np.array([next(i for i, (_, a, b) in enumerate(REGIONS) if a <= la < b) for la in t.lat])
     t.years = np.arange(year.min(), year.max() + 1)
     t.peak = np.full((len(pick), len(t.years)), np.nan)                            # yearly peak, needs 3 observed quarters
