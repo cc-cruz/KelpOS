@@ -31,6 +31,8 @@ A stretch is about 5 km of coast. It is low when its yearly peak canopy drops un
    | Use no satellite at all | divers at 97 sites: 23.7% to 8.5% a year |
    | It was just hotter | in water half a degree warm or cooler: 37.8% to 8.2% |
 
+   A ninth attempt was added later with its own plan: were the winters just stormier ([plan and results](plans/storm_test.md))? After usual or calmer winters, 35% of low stretches came back each year before 2014 and 11% in 2019–25, and the winters of 2019–25 were no rougher than before. By the rule written first, its verdict is "depends on the measure", not a clean pass. The main storm measure passed its quality check and did not wound the claim. The second measure failed its quality check, so it counts neither way.
+
 4. **It means something narrower than "reefs recover a third as fast".** Most of the slowdown is one event that never healed: stretches that fell in 2014–16 came back at 3.5% a year in 2019–25, and they are about half of what is low. Stretches that have fallen since 2019 do come back, at about half the old speed (50% back within three years, against 77% before 2014). That second part is weaker: falls in 1999–2004 were nearly as slow.
 
 ### Where, and what does not explain it
@@ -75,7 +77,7 @@ This is exploratory work and has not been peer reviewed.
 - One test did not support the urchin explanation: in a model fitted only on surveyed stretches, adding urchins barely shrinks the unexplained drop after 2014 (odds ×0.10 without, ×0.12 with). It rests on 107 surveyed low stretch-years before 2014.
 - The mainland depth comparison is not conclusive when depths are compared only within the same stretch (×0.73, ×0.30 to ×1.17). Deep kelp was also unusually plentiful in 2004–13.
 - Baja California holds about 35% of the missing recoveries, and we found no open diver counts for it.
-- Temperature is known only at 25 km. Water clarity comes in 4 km squares. The wave buoy is about 170 km from San Diego.
+- Temperature is known only at 25 km. Water clarity comes in 4 km squares. The wave buoy used for San Diego is about 170 km away, and the storm test has one number for a whole region and winter, so it cannot say which reefs were exposed.
 - Heat exposure did not predict which stretches lost more canopy in 2014–16. No predictor set beat the regional average on held-out coast.
 - In data not used in any test, 1.8% of low stretches were back by September 2026, against 30.5% by September in 1985–2013. But 2026 had a heatwave.
 
@@ -86,7 +88,7 @@ This is exploratory work and has not been peer reviewed.
 | Can canopy be forecast? | Five baselines, one to four quarters ahead, fitted before 2014 and scored after. "Same quarter last year" is the one to beat beyond one quarter (error 0.169, where 1.0 is a good year). |
 | What predicts loss in a heatwave? | Random forests with whole 1° blocks of coast held out, plus quiet-year placebo windows to catch regression to the mean |
 | Why don't stretches come back? | A two-state model of each stretch, with logistic regression and gradient boosting fitted before 2014 and applied to the conditions that really occurred afterwards |
-| Is the slowdown real? | Eight attacks with pass marks fixed first: another yardstick, simulated hard cases, sliding windows, leaving regions out, satellite coverage, divers only, and normal-temperature years only |
+| Is the slowdown real? | Eight attacks with pass marks fixed first: another yardstick, simulated hard cases, sliding windows, leaving regions out, satellite coverage, divers only, and normal-temperature years only. A ninth, added later, uses winter storm waves at NOAA buoys. |
 | Is it spores or water? | Regrowth of 300 m patches by distance to the nearest living canopy, and rules fitted before 2014 on pier temperature, nitrate and satellite temperature |
 | Where does a plant's life break down? | Diver counts by plant size and depth at the same sites before 2014 and since 2019, repeated by county, survey team, season and bottom type |
 | Did deep kelp go, and is it light? | Canopy by sea-floor depth from a 30 m depth model, water clarity from three satellite records, and instrument casts off Point Loma |
@@ -114,7 +116,7 @@ make dashboard  # rebuild index.html from the saved results
 make serve      # dashboard at http://localhost:5181
 ```
 
-The other tests read raw files (below): `make mainland`, `make depth`, `make deep`, `make clearing`, `make light`, `make recovery` and `make attack`.
+The other tests read raw files (below): `make mainland`, `make depth`, `make deep`, `make clearing`, `make light`, `make recovery`, `make attack`, and `make waves` followed by `make storms`.
 
 ```
 index.html        the interactive dashboard, built from the results
@@ -152,6 +154,10 @@ For `make deep`, `make clearing`, `make light`, `make recovery` and `make attack
 - `data/city_water_1990s/water_quality_1990_1999_datasd.csv`
 - `data/waves/buoy_46025_waves.nc`: wave height and period (`WVHT`, `DPD`) for buoy 46025
 
+For `make storms`:
+
+- `data/waves_coast/`: fetched by `make waves` from NOAA's buoy archive, one small file for each of 22 buoys
+
 Sea temperature is fetched by the script.
 </details>
 
@@ -172,7 +178,7 @@ The derived tables here are modified from these sources: gathered into stretches
 | Water clarity (Kd490), monthly, 4 km | [ESA Ocean Colour CCI](https://esa-oceancolour-cci.org/), version 6.0 | free and open; cite as Ocean Colour Climate Change Initiative dataset, Version 6.0 |
 | Water clarity (Kd490), monthly, 4 km | NASA MODIS Aqua, R2022, via NOAA ERDDAP (`erdMH1kd490mday_R2022SQ`), and NOAA S-NPP VIIRS, science quality, via [NOAA CoastWatch](https://coastwatch.noaa.gov/erddap/griddap/noaacwNPPVIIRSSQkd490Monthly.html) | see source |
 | Water quality casts off Point Loma, 1990 onwards | [City of San Diego ocean monitoring](https://data.sandiego.gov/datasets/monitoring-ocean-water-quality/) | see source |
-| Wave height and period, buoy 46025 | NOAA National Data Buoy Center, via [NOAA ERDDAP](https://coastwatch.pfeg.noaa.gov/erddap/tabledap/cwwcNDBCMet.html) | see source |
+| Wave height at 22 buoys from San Diego to Neah Bay, and wave period at buoy 46025 | NOAA National Data Buoy Center, via [NOAA ERDDAP](https://coastwatch.pfeg.noaa.gov/erddap/tabledap/cwwcNDBCMet.html) | see source |
 | Urchin clearing map, Palos Verdes | The Bay Foundation, [Kelp Forest Restoration Project, Year 7 report](https://cms.santamonicabay.org/wp-content/uploads/2021/01/TBF_PV_KelpReport_YR7_Final-in-review.pdf) | see source |
 
 ## Who made this
