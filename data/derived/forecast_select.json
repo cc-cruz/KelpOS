@@ -1,0 +1,109 @@
+{
+ "years": [
+  2014,
+  2018
+ ],
+ "rows": 29276,
+ "stretches": 423,
+ "candidates": [
+  {
+   "id": 1,
+   "name": "Refitted straight-line model",
+   "all": 0.1811,
+   "by_lead": [
+    0.1676,
+    0.1825,
+    0.177,
+    0.1998
+   ]
+  },
+  {
+   "id": 2,
+   "name": "Trees, canopy history",
+   "all": 0.1414,
+   "by_lead": [
+    0.1236,
+    0.1433,
+    0.1461,
+    0.1555
+   ]
+  },
+  {
+   "id": 3,
+   "name": "Trees, plus temperature",
+   "all": 0.1433,
+   "by_lead": [
+    0.122,
+    0.1442,
+    0.1461,
+    0.1644
+   ]
+  },
+  {
+   "id": 4,
+   "name": "Trees, plus neighbours",
+   "all": 0.1432,
+   "by_lead": [
+    0.123,
+    0.1442,
+    0.1466,
+    0.1624
+   ]
+  },
+  {
+   "id": 5,
+   "name": "Half and half",
+   "all": 0.1562,
+   "by_lead": [
+    0.1531,
+    0.1578,
+    0.1541,
+    0.1602
+   ]
+  },
+  {
+   "id": 6,
+   "name": "Trees, recent years count more",
+   "all": 0.1505,
+   "by_lead": [
+    0.1248,
+    0.1458,
+    0.1544,
+    0.1821
+   ]
+  }
+ ],
+ "guesses": [
+  {
+   "name": "Stays what it is now",
+   "all": 0.2318,
+   "by_lead": [
+    0.2225,
+    0.2874,
+    0.2353,
+    0.1768
+   ]
+  },
+  {
+   "name": "Same quarter last year",
+   "all": 0.1893,
+   "by_lead": [
+    0.2061,
+    0.191,
+    0.1806,
+    0.1768
+   ]
+  },
+  {
+   "name": "Usual for that quarter before 2014",
+   "all": 0.2207,
+   "by_lead": [
+    0.2257,
+    0.2217,
+    0.2158,
+    0.219
+   ]
+  }
+ ],
+ "chosen": 2
+}
