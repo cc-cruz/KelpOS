@@ -1,11 +1,11 @@
 """Build the research dashboard: dashboard/index.html, a single page with its data embedded.
 
-Reads the modelling table, the baseline scores and the resilience, low-state, urchin, mainland, young-kelp, depth-from-space, urchin-clearing, light, recovery, attack, window, stuck-reef, prediction and storm results, and writes them into
+Reads the modelling table, the baseline scores and the resilience, low-state, urchin, mainland, young-kelp, depth-from-space, urchin-clearing, light, recovery, attack, window, stuck-reef, prediction, storm and forecast results, and writes them into
 dashboard/template.html in place of __DATA__.
 
-usage: make_dashboard.py CELLS.nc BASELINES.csv RESILIENCE.json LOW_STATE.json URCHINS.json MAINLAND.json YOUNG.json DEEP_CANOPY.json CLEARING.json LIGHT.json LIGHT_DEPTH.json RECOVERY.json LOW_KELPS.json BREAK_IT.json WINDOW.json STUCK.json WHICH_RETURN.json STORMS.json TEMPLATE.html OUT.html
+usage: make_dashboard.py CELLS.nc BASELINES.csv RESILIENCE.json LOW_STATE.json URCHINS.json MAINLAND.json YOUNG.json DEEP_CANOPY.json CLEARING.json LIGHT.json LIGHT_DEPTH.json RECOVERY.json LOW_KELPS.json BREAK_IT.json WINDOW.json STUCK.json WHICH_RETURN.json STORMS.json FORECAST.json FORECAST_AFTER.json FORECAST.csv TEMPLATE.html OUT.html
 """
-import os, sys, json, datetime, warnings
+import os, sys, json, hashlib, datetime, warnings
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, pandas as pd
 from kelp_table import load, window, REGIONS, SPLIT
@@ -69,6 +69,18 @@ with open(sys.argv[17]) as f:
     which_return = json.load(f)
 with open(sys.argv[18]) as f:
     storms = json.load(f)
+with open(sys.argv[19]) as f:
+    forecast = json.load(f)
+with open(sys.argv[20]) as f:
+    forecast["after"] = json.load(f)
+ahead = pd.read_csv(sys.argv[21])                                            # the dated forecasts, matched to stretches by position
+where = {(round(a * 1e4), round(b * 1e4)): i for i, (a, b) in enumerate(zip(t.lat.tolist(), t.lon.tolist()))}
+nxt = [[None] * 4 for _ in range(C)]
+for r in ahead.itertuples():
+    nxt[where[(round(r.lat * 1e4), round(r.lon * 1e4))]][r.quarters_ahead - 1] = r.forecast
+with open(sys.argv[21], "rb") as f:
+    forecast["next"] = {"quarters": ahead.sort_values("quarters_ahead").quarter.unique().tolist(), "values": nxt, "n": len(ahead),
+                        "file": os.path.basename(sys.argv[21]), "sha256": hashlib.sha256(f.read()).hexdigest()}
 
 
 def ints(a, mult, missing=-1):
@@ -90,10 +102,10 @@ data = {
                "heat": int(heat_days[i]), "anom": num(heat_anom[i], 2), "warm": per_cell["warm_q"][i], "stuck": stuck[i], "urch": dive["urchins_recent"][i], "nt": dive["no_take"][i], "summer": num(summer[i], 1),
                "clim": [num(v, 2) for v in clim[i]]} for i in range(C)],
     "z": ints(z, 100), "anom": ints(t.anom, 10, -999), "mhw": ints(t.mhw, 1),
-    "scores": scores, "models": models, "res": res, "low": low, "urch": urch, "main": mainland, "young": young, "storms": storms, "space": space, "clearing": clearing, "light": light, "light_depth": light_depth, "recovery": recovery, "low_kelps": low_kelps, "break_it": break_it, "window": window, "stuck_reefs": stuck_reefs, "which_return": which_return,
+    "scores": scores, "models": models, "res": res, "low": low, "urch": urch, "main": mainland, "young": young, "storms": storms, "forecast": forecast, "space": space, "clearing": clearing, "light": light, "light_depth": light_depth, "recovery": recovery, "low_kelps": low_kelps, "break_it": break_it, "window": window, "stuck_reefs": stuck_reefs, "which_return": which_return,
 }
-with open(sys.argv[19]) as f:
+with open(sys.argv[22]) as f:
     page = f.read().replace("__DATA__", json.dumps(data, separators=(",", ":")).replace("</", "<\\/"))
-with open(sys.argv[20], "w") as f:
+with open(sys.argv[23], "w") as f:
     f.write(page)
-print(f"wrote {sys.argv[20]}: {len(page) / 1e6:.2f} MB, {C} cells x {T} quarters")
+print(f"wrote {sys.argv[23]}: {len(page) / 1e6:.2f} MB, {C} cells x {T} quarters")

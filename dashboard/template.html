@@ -119,8 +119,8 @@ dl.choices dd b { color: var(--ink); font-weight: 600; }
       <span class="chip done">✓ Stuck reefs, diver check</span>
       <span class="chip done">✓ Prediction test</span>
       <span class="chip done">✓ Storm check</span>
-      <span class="chip now">● Next: score the predictions, January 2029</span>
-      <span class="chip todo">○ Learned canopy forecast, not started</span>
+      <span class="chip done">✓ Canopy forecast</span>
+      <span class="chip now">● Next: score the forecasts when the 2027 canopy is out</span>
     </div>
     <h2>What we know so far</h2>
     <ol class="know" id="know"></ol>
@@ -541,6 +541,23 @@ dl.choices dd b { color: var(--ink); font-weight: 600; }
     <p class="read" id="ret-read2"></p>
   </section>
 
+  <section class="card" id="forecast">
+    <h2>A forecast refitted every year beat the simple guesses on 2019–25</h2>
+    <p class="cap" id="fc-note"></p>
+    <div class="tiles" id="fc-tiles"></div>
+    <h3>How far the forecast's error was below the best simple guess</h3>
+    <p class="cap">Quarters forecast in 2019–25. The pass mark was 5%, the dashed line. Bars are 95% intervals from resampling 1° blocks of coast. Regions hold too few blocks for an interval.</p>
+    <div class="fig"><canvas id="fc-dots" tabindex="0" aria-label="Forecast error below the best simple guess, by lead time and by region, 2019 to 2025"></canvas></div>
+    <div class="legend"><span><span class="dot" style="background:var(--s1)"></span>Planned test</span><span><span class="dot" style="background:var(--s2)"></span>Added after the result</span></div>
+    <h3>Error by year</h3>
+    <p class="cap">Average error over all four lead times, in units where 1.0 is a stretch's good-year canopy. Lower is better. 2026 has three quarters.</p>
+    <div class="fig"><canvas id="fc-years" tabindex="0" aria-label="Average error by year for the forecast and for same quarter last year"></canvas></div>
+    <div class="legend"><span><span class="dot" style="background:var(--s1)"></span>Forecast</span><span><span class="dot" style="background:var(--s2)"></span>Same quarter last year</span></div>
+    <p class="read" id="fc-read"></p>
+    <p class="read" id="fc-read2"></p>
+    <p class="read" id="fc-read3"></p>
+  </section>
+
   <section class="card" id="scores">
     <h2>Baselines any model has to beat</h2>
     <p class="cap">Average error on 2014 onward, in units where 1.0 is a stretch's good-year canopy before 2014. Lower is better. Every forecast was fitted only on data through 2013.</p>
@@ -689,10 +706,11 @@ $('coast').addEventListener('pointerleave', () => { hideTip(); drawCoastOver(nul
 $('coast').addEventListener('click', e => { const h = coastAt(e); if (h) select(h.i); });
 
 // ---- the selected stretch
+const qname = q => ['Jan–Mar', 'Apr–Jun', 'Jul–Sep', 'Oct–Dec'][q.split('Q')[1] - 1] + ' ' + q.split('Q')[0];
 function drawHead() {
   const c = D.cells[state.sel], f = v => v == null ? '—' : v.toFixed(2);
   $('cell-title').textContent = `Selected stretch: ${pos(c)}, ${D.regions[c.r]}`;
-  $('tiles').innerHTML = [['Habitat', Math.round(c.ha) + ' ha'], ['Before, 2004–13', f(c.base)], ['Heatwave, 2014–16', f(c.during)], ['After, 2017–22', f(c.after)], ['Recent, 2023–26', f(c.recent)], ['Heatwave days, 2014–16', c.heat + ' of 1,096']]
+  $('tiles').innerHTML = [['Habitat', Math.round(c.ha) + ' ha'], ['Before, 2004–13', f(c.base)], ['Heatwave, 2014–16', f(c.during)], ['After, 2017–22', f(c.after)], ['Recent, 2023–26', f(c.recent)], [`Forecast, ${qname(F1.next.quarters[3])}`, f(F1.next.values[state.sel][3])], ['Heatwave days, 2014–16', c.heat + ' of 1,096']]
     .map(([k, v]) => `<div class="tile"><div class="v">${v}</div><div class="k">${k}</div></div>`).join('');
 }
 const CELLH = 336;
@@ -864,7 +882,7 @@ $('low').addEventListener('pointermove', e => { const L = D.res.low_state, [x] =
 $('low').addEventListener('pointerleave', () => { hideTip(); drawLow(null); });
 
 // ---- going low and coming back
-const LW = D.low, SPLIT_I = LW.years.indexOf(LW.split), U = D.urch, M1 = D.main, Y1 = D.young, S1 = D.space, C1 = D.clearing, G1 = D.light, Z1 = D.light_depth, R1 = D.recovery, K1 = D.low_kelps, X1 = D.break_it, V1 = D.window, T1 = D.stuck_reefs, RET1 = D.which_return, ST1 = D.storms;
+const LW = D.low, SPLIT_I = LW.years.indexOf(LW.split), U = D.urch, M1 = D.main, Y1 = D.young, S1 = D.space, C1 = D.clearing, G1 = D.light, Z1 = D.light_depth, R1 = D.recovery, K1 = D.low_kelps, X1 = D.break_it, V1 = D.window, T1 = D.stuck_reefs, RET1 = D.which_return, ST1 = D.storms, F1 = D.forecast;
 function movesGeom(W) { const g = { l: 46, r: 16, ph: 130, tops: [26, 206] }; g.pw = W - g.l - g.r; g.bw = g.pw / LW.years.length; g.X = i => g.l + (i + .5) * g.bw; return g; }
 function drawMoves(hi) {
   const R = LW.rates[state.moveRegion], exp = LW.back.expected_by_year[state.moveRegion], [c, W] = fit($('moves-fig'), 372), g = movesGeom(W), n = LW.years.length, xs = g.l + SPLIT_I * g.bw;
@@ -1343,6 +1361,21 @@ function drawBroken() {
 }
 
 // ---- baselines
+function drawForecast() {
+  const A = F1.all, AF = F1.after, L = F1.by_lead, sm = AF.smooth.reduce((a, b) => a.error < b.error ? a : b), e3 = v => v.toFixed(3), lead = h => `${h} quarter${h > 1 ? 's' : ''} ahead`, [lo, hi] = AF.by_start, ch = AF.changes, fr = F1.fresh, cand = id => F1.selection.candidates.find(c => c.id === id), N = F1.next;
+  $('fc-note').textContent = `Added on 28 December 2026. The plan and pass marks were written before any forecast was fitted. For each stretch, the forecast says what its canopy will be one to four quarters ahead. It is refitted every year: forecasts that start in a given year come from a model that has seen nothing from that year or later. A check that swapped all later data for random numbers left the forecasts unchanged. Six candidates were compared on 2014–18 only, and the winner was scored once on 2019–25.`;
+  $('fc-tiles').innerHTML = [[pct(A.gain), `less error than the best simple guess on 2019–25 (pass mark ${pct(F1.need)})`], [`${e3(A.model)} vs ${e3(A.bar)}`, `average error, forecast against "${A.best.toLowerCase()}"; 1.0 is a good year`], [`${F1.marks.regions_won} of 5, ${F1.marks.leads_won} of 4`, 'regions and lead times where it beat the best simple guess'], [pct(sm.gain), 'less error than a smoothed guess, a check added afterwards']]
+    .map(([v, k]) => `<div class="tile"><div class="v">${v}</div><div class="k">${k}</div></div>`).join('');
+  const tip = (label, x) => `<b>${label}</b><br>Forecast ${e3(x.model)}, best simple guess ${e3(x.bar)} (${x.best.toLowerCase()})<br>${pct(x.gain)} lower` + (x.ci ? `, 95% interval ${pct(x.ci[0])} to ${pct(x.ci[1])}` : '') + `<br>${x.n.toLocaleString()} forecasts`;
+  dots('fc-dots', [['All lead times', A], ...L.map(x => [lead(x.lead), x]), ...F1.by_region.map(x => [x.region, x])].map(([label, x]) => ({ label, marks: [{ v: x.gain, ci: x.ci, color: '--s1', text: tip(label, x) }] }))
+    .concat([{ label: 'Against a smoothed guess', marks: [{ v: sm.gain, ci: sm.ci, color: '--s2', text: `<b>Against a smoothed guess</b><br>${sm.name}<br>Forecast ${e3(sm.model)}, smoothed guess ${e3(sm.error)}<br>${pct(sm.gain)} lower, 95% interval ${pct(sm.ci[0])} to ${pct(sm.ci[1])}` }] }]),
+    { min: 0, max: .5, step: .1, rh: 26, need: F1.need, tick: v => Math.round(v * 100) + '%', axis: 'Error below the best simple guess' });
+  const ly = 'Same quarter last year', yg = F1.yearly.filter(y => y.year <= F1.years[1]).map(y => ({ year: y.year, gain: 1 - y.model / y[ly] })).sort((a, b) => b.gain - a.gain), top = Math.ceil(Math.max(...F1.yearly.flatMap(y => [y.model, y[ly]])) * 20) / 20;
+  lines2('fc-years', [{ name: 'Forecast', color: '--s1', rows: F1.yearly.map(y => ({ x: y.year, y: y.model, text: e3(y.model) })) }, { name: ly, color: '--s2', rows: F1.yearly.map(y => ({ x: y.year, y: y[ly], text: e3(y[ly]) })) }], { max: top, step: .05, tick: v => v.toFixed(2), every: 1, marks: [] });
+  $('fc-read').textContent = `Reading: the forecast passed all three marks set beforehand. On 2019–25 its average error was ${e3(A.model)}, against ${e3(A.bar)} for "${A.best.toLowerCase()}", the best simple guess. That is ${pct(A.gain)} lower (${pct(A.ci[0])} to ${pct(A.ci[1])}). It won in all five regions and at every lead time, from ${pct(L[0].gain)} one quarter ahead to ${pct(L[3].gain)} four quarters ahead. The winner uses nothing but each stretch's own canopy history. On 2014–18, adding temperature or neighbouring stretches did not help (${e3(cand(3).all)} and ${e3(cand(4).all)}, against ${e3(cand(2).all)}), which fits the earlier finding that heat against normal does not track loss. On the first three quarters of 2026 it was ${pct(fr.gain)} better than the best simple guess.`;
+  $('fc-read2').textContent = `Checked afterwards, so not pass marks: about ${Math.round((A.bar - sm.error) / (A.bar - A.model) * 10) * 10}% of the gain is smoothing, meaning it comes from not trusting one noisy quarter. A guess that takes the middle of that quarter's last three years scores ${e3(sm.error)}, and the forecast is still ${pct(sm.gain)} better than that (${pct(sm.ci[0])} to ${pct(sm.ci[1])}). The gain is the same size for stretches that start under 10% of a good year (${pct(lo.gain)}) and for the rest (${pct(hi.gain)}). It sees some changes coming a year ahead. Of ${ch.rises.n.toLocaleString()} stretch-quarters that started under 10%, ${ch.rises.rose} were above 25% a year later. The forecast ranked one that rose above one that did not ${pct(ch.rises.model)} of the time, against ${pct(ch.rises.best_of_last_two_years)} for "best canopy of the last two years". For falls it was ${pct(ch.falls.model)}, against ${pct(ch.falls.canopy_now)} for canopy now.`;
+  $('fc-read3').textContent = `Limits: a forecast says nothing about why kelp stopped coming back. The test years are ones we had already studied, and the inputs were chosen knowing that low stretches stay low. So the clean test is still ahead: ${N.n.toLocaleString()} forecasts for ${qname(N.quarters[0])} to ${qname(N.quarters[3])} are frozen in a file, to be scored once that canopy is published. The forecast is a middle value, so it runs low on average (by ${Math.abs(F1.bias.model).toFixed(2)}) and should not be added up into a coast total. Asked only whether a stretch will be under 10% a year ahead, it was right ${pct(F1.low_call.model)} of the time, no better than "same as now" (${pct(F1.low_call.same_as_now)}). The gain is uneven by year, from ${pct(yg[0].gain)} in ${yg[0].year} to ${pct(Math.max(0, yg[yg.length - 1].gain))} in ${yg[yg.length - 1].year}. It is one year ahead at most, so it does not answer which long-low reefs will return. One tree setting was used and not tuned.`;
+}
 function drawScores() {
   const S = D.scores[state.scoreRegion], max = Math.max(...D.models.flatMap(m => S[m])), best = [0, 1, 2, 3].map(h => Math.min(...D.models.map(m => S[m][h])));
   $('score-table').innerHTML = '<thead><tr><th scope="col">Forecast</th>' + [1, 2, 3, 4].map(h => `<th scope="col">${h} quarter${h > 1 ? 's' : ''} ahead</th>`).join('') + '</tr></thead><tbody>' +
@@ -1357,7 +1390,7 @@ function drawTop() {
   const warm = R.heat.find(x => x.event === '1997-98' && x.response === 'resist' && x.measure === 'warm_q'), best = Math.max(...R.cv.filter(x => x.event === '2014-16' && x.response === 'resist').map(x => x.r2_region));
   const L = D.low, eb = L.rates['All regions'].eras, p2 = L.back.period_2019, now = L.now[0], uz = n => U.zones.find(z => z.zone === n), dv = D.young.depth_checks.find(r => r.what === 'Los Angeles and Orange' && r.band === 'over 14'), sp = D.space.areas.find(r => r.name === 'Los Angeles and Orange');
   $('know').innerHTML = [
-    `Forecasting: the one to beat is "same quarter last year" (error ${S.last_year[1].toFixed(3)} at two to four quarters ahead). Anything fitted before 2014 over-predicts afterwards.`,
+    `Forecasting: a model refitted every year on each stretch's own canopy history beat the best simple guess on 2019–25 by ${pct(F1.all.gain)} (error ${F1.all.model.toFixed(3)} against ${F1.all.bar.toFixed(3)}), in every region and at every lead time. About half of that is smoothing. Anything fitted once before 2014 over-predicts afterwards.`,
     `Which stretches lost more in 2014–16 is not predictable from anything we have (best held-out skill ${sg(best)}, where 1 is perfect), and they were not the ones hit in 1998 (rank correlation ${sg(cross.r_within)}, ${iv(cross.ci_within)}).`,
     `Heat relative to normal never tracks loss. Absolute temperature does, clearly in 1997–98 (${sg(warm.r)}, ${iv(warm.ci)}). That matches published work, so it is a check on our pipeline, not a discovery.`,
     `The loss kept growing after the heatwave: stretches stuck under 10% of a good year for three years running went from ${pct(at(2013))} in 2013 to ${pct(at(2016))} in 2016 and ${pct(at(lastY))} in ${lastY}.`,
@@ -1397,7 +1430,7 @@ function drawTop() {
 }
 
 function select(i) { state.sel = i; drawCoastOver(null); drawHead(); drawCell(null); drawScatter(); drawMap(); drawStuck(); }
-function drawAll() { drawCoast(); drawHead(); drawCell(null); drawStat(); drawScatter(); drawMap(); drawExplain(); drawLow(null); drawMoveTiles(); drawMoves(null); drawSpells(null); drawWhy(); drawUrchins(); drawMainland(); drawYoung(); drawSpace(); drawClearing(); drawLight(); drawRecovery(); drawBroken(); drawWindow(); drawReturn(); drawScores(); }
+function drawAll() { drawCoast(); drawHead(); drawCell(null); drawStat(); drawScatter(); drawMap(); drawExplain(); drawLow(null); drawMoveTiles(); drawMoves(null); drawSpells(null); drawWhy(); drawUrchins(); drawMainland(); drawYoung(); drawSpace(); drawClearing(); drawLight(); drawRecovery(); drawBroken(); drawWindow(); drawReturn(); drawForecast(); drawScores(); }
 function seg(id, key, after) {
   $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; state[key] = b.dataset.v; [...$(id).children].forEach(x => x.setAttribute('aria-pressed', x === b)); after(); });
 }
