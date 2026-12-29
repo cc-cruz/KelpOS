@@ -1,7 +1,7 @@
 PY ?= uv run python
 D = data/derived
 
-.PHONY: results mainland window stuck predict forecast depth deep clearing light recovery attack waves storms dashboard figures test serve data
+.PHONY: results mainland window stuck predict forecast depth deep clearing light recovery attack waves storms canopy canopy-forward dashboard figures test serve data
 
 # From the derived tables in this repo: no downloads needed.
 results:
@@ -32,6 +32,19 @@ predict:
 forecast:
 	mkdir -p build
 	$(PY) scripts/which_return.py forecast $(D)/cells.nc build/low_reefs.csv build/forecast.json
+
+# The canopy forecast: checks for time leaks, chooses a model on 2014-18, scores it once on 2019-25, then runs the checks added afterwards.
+# Refits the model about 150 times and takes several minutes.
+canopy:
+	$(PY) scripts/canopy_forecast.py leak $(D)/cells.nc
+	$(PY) scripts/canopy_forecast.py select $(D)/cells.nc $(D)/forecast_select.json
+	$(PY) scripts/canopy_forecast.py score $(D)/cells.nc $(D)/forecast_select.json $(D)/canopy_forecast.json
+	$(PY) scripts/canopy_forecast.py after $(D)/cells.nc $(D)/forecast_select.json $(D)/forecast_after.json
+
+# Writes to build/, never over predictions/: the file there is frozen until it is scored.
+canopy-forward:
+	mkdir -p build
+	$(PY) scripts/canopy_forecast.py forward $(D)/cells.nc $(D)/forecast_select.json build/canopy_forecast.csv
 
 # The rest need raw files first (see README). depth fetches the sea-floor boxes the others read.
 depth:
